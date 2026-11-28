@@ -1,0 +1,23 @@
+.cross-section { display:block; width:100%; background:#141b16; font:16px var(--mono),"Microsoft YaHei",sans-serif }
+.drawing-label { fill:#b7c7b7 }
+.copper-text { fill:#f4bb84 }
+.height-text { fill:#b1f66e }
+.pcb .panel-head small { color:var(--soft); font:12px var(--mono); letter-spacing:1px }
+.section-key { display:flex; align-items:center; gap:18px; flex-wrap:wrap; padding:12px 18px; border-top:1px solid var(--edge); color:var(--soft); font-size:13px }
+.section-key i { display:inline-block; width:9px; height:9px; background:#efa969; margin-right:4px }
+.section-key span:nth-child(2) i { background:#81ab71 }
+.section-key span:last-child { margin-left:auto }
+.pcb-controls,.pcb-result { padding:12px 20px }
+.pcb-controls .control { margin:12px 0 17px }
+.pcb-result { border-top:1px solid var(--edge); background:#1b231c; padding-block:18px }
+.pcb-result>span,.pcb-result p,.pcb-result dt { color:var(--soft); font-size:14px }
+.pcb-result strong { display:block; font:500 44px var(--mono); color:var(--lime); margin-top:4px }
+.pcb-result small { font-size:22px }
+.pcb-result dl div { display:flex; justify-content:space-between; margin:8px 0; gap:6px }
+.pcb-result dd { font:15px var(--mono); margin:0 }
+.apply-line { width:100%; border-radius:5px; background:var(--lime); color:#192315; padding:11px; font-weight:650 }
+.apply-line:hover { color:#101610; background:#cbff9d }
+.pcb-result p { font-size:13px; margin:8px 0 0; line-height:1.65 }
+.pcb .limits { margin:0 }
+@media(max-width:700px){.nav-inner{gap:8px} nav{gap:3px} nav button{font-size:12px}.local{display:none}.cross-section text{font-size:20px}.section-key{gap:8px}}
+

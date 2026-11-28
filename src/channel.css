@@ -1,0 +1,26 @@
+.channel svg { display:block; width:100%; background:#111713 }
+.channel .panel-head small,.geometry-source small { font:12px var(--mono); color:var(--soft) }
+.chart-axes path { stroke:#334035; fill:none; stroke-width:.8 }
+.chart-axes text { fill:#b6c2b7; font:13px var(--mono) }
+.s11,.s21,.eye-trace,.nyquist-line,.eye-height { fill:none }
+.s11 { stroke:#f5b16b; stroke-width:1.8 }
+.s21 { stroke:var(--lime); stroke-width:2 }
+.eye-trace { stroke:#a6ec81; stroke-opacity:.23; stroke-width:1.2 }
+.eye-height { stroke:#f5b16b; stroke-width:2 }
+.nyquist-line { stroke:#c7c9bf; stroke-dasharray:4 5; stroke-opacity:.8 }
+.trace-key,.chart-foot { display:flex; gap:16px; align-items:center; flex-wrap:wrap; padding:11px 18px; font-size:13px; color:var(--soft) }
+.trace-key { background:#111713 }
+.trace-key span:first-child { color:#f5b16b }
+.trace-key span:nth-child(2),.geometry-source a { color:var(--lime) }
+.trace-key em { margin-left:auto }
+.chart-foot { border-top:1px solid var(--edge); font-family:var(--mono),"Microsoft YaHei",sans-serif }
+.chart-foot b { color:#dbe6d8 }
+.geometry-source,.port-note { display:grid; gap:6px; padding:16px 20px; background:#1b241c }
+.geometry-source strong { font:30px var(--mono); color:var(--lime) }
+.geometry-source span,.geometry-source a,.port-note p { font-size:14px; line-height:1.6 }
+.port-note p,.geometry-source span { color:var(--soft) }
+.channel .limits { grid-column:1/-1; margin:0 }
+@media(max-width:600px){.nav-inner{height:auto;flex-wrap:wrap;padding-top:9px}.nav-inner nav{width:100%;justify-content:space-between}.nav-inner nav button{padding:9px 4px}.trace-key,.chart-foot{gap:8px}.trace-key em{margin-left:0}}
+
+
+.channel-link { display:inline-block; margin-top:14px; color:var(--lime); font-size:14px }

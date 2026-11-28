@@ -1,0 +1,29 @@
+.pdn svg {width:100%;display:block;background:#111713;cursor:crosshair}
+.pdn svg text,.pdn .panel-head small,.pdn-cursor strong {font:13px var(--mono);fill:#b6c2b7;color:var(--soft)}
+.pdn-key,.pdn-cursor,.network-strip {display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.pdn-key {background:#111713;padding:13px 18px;font-size:14px;color:#c4cbd1}
+.pdn-key span::before {content:'';display:inline-block;width:17px;border-top:2px dashed;margin-right:6px;vertical-align:middle}
+.pdn-key span:first-child {color:var(--lime)}.pdn-key span:first-child::before {border-top-style:solid}
+.pdn-key .goal-key {color:#f5b16b}
+.pdn svg path {fill:none}.active-line {stroke:var(--lime);stroke-width:2.4}
+.base-line {stroke:#a2afbb;stroke-width:1.7;stroke-dasharray:6 4}
+.target-line {stroke:#f5b16b;stroke-width:1.6;stroke-dasharray:3 5}
+.pdn-cursor {justify-content:space-between;padding:12px 16px;border-top:1px solid var(--edge);color:var(--soft);font-size:13px}
+.pdn-cursor label {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pdn-cursor input {width:85px}
+.pdn-settings,.pdn-model {padding:18px 20px}
+.pdn-settings h3 {font-size:15px}.cap-controls .control {margin:16px 0}
+.cap-controls small,.pdn-model p {color:var(--soft);font-size:14px;line-height:1.7}
+.parallel-switch,.pdn-target {border-top:1px solid var(--edge);padding-top:16px;margin-top:16px}
+.parallel-switch {display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;color:#d9eace}
+.parallel-switch input {width:17px;height:17px;accent-color:var(--lime)}
+.peak-note.above {background:#251f18;border-color:#5c4931}
+.peak-note.above h2 {color:#f5b16b}
+.peak-value {margin-top:8px;font:29px var(--mono)}.peak-value small,.peak-value span {font:14px var(--mono);color:var(--soft);margin-left:6px}
+.peak-note button {margin-top:8px}
+.network-strip {gap:8px;margin:14px 0;color:var(--soft);font-size:14px}
+.network-strip b {border:1px solid var(--edge);border-radius:4px;padding:4px 8px;color:#dce6d9}
+.network-strip em {color:var(--lime)}
+.pdn .limits {grid-column:1/-1;margin:0}
+@media(max-width:700px){.pdn svg text{font-size:16px}}
+
