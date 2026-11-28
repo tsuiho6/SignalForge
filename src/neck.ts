@@ -1,6 +1,29 @@
 /** Matched source and termination, 1 V Thevenin step. Units: mm, ns, V. */
 type Section = { z0: number; er: number }
 export const neckDefaults = { start: 300, length: 120, width: 0.2, rise: 0.4 }
+export const neckControls=[
+  ['start','颈缩起点','mm',50,750,1],['length','颈缩长度','mm',5,240,1],
+  ['width','局部线宽','mm',.10,.40,.01],['rise','上升时间（0–100%）','ns',.05,1,.05]
+] as const
+
+export function neckChannelLink(settings:typeof neckDefaults) {
+  const query=new URLSearchParams()
+  for(const [key] of neckControls) query.set(key,String(settings[key]))
+  return '#neck-channel?'+query
+}
+
+export function readNeckLink(hash:string) {
+  if(!hash.startsWith('#neck-channel?')) return null
+  const query=new URLSearchParams(hash.slice(hash.indexOf('?')+1))
+  const settings={...neckDefaults}
+  for(const [key,,,min,max,step] of neckControls) {
+    const v=Number(query.get(key))
+    const ticks=(v-min)/step
+    if(!Number.isFinite(v)||v<min||v>max||Math.abs(ticks-Math.round(ticks))>1e-8) return null
+    settings[key]=v
+  }
+  return settings
+}
 export const windowNs = 14
 export const speed = (er:number) => 299.792458 / Math.sqrt(er)
 

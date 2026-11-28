@@ -10,14 +10,14 @@ function divide(re: number, im: number, denRe: number, denIm: number): Complex {
   return [(re * denRe + im * denIm) / power, (im * denRe - re * denIm) / power]
 }
 
-export function channelResponse(c: Channel) {
+export function channelResponse(c: Channel, source = txOhms) {
   if (!Object.values(c).every(Number.isFinite) || c.z0 <= 0 || c.load <= 0 ||
-      c.er < 1 || c.length < 0 || c.loss < 0) throw new RangeError('Invalid channel')
+      c.er < 1 || c.length < 0 || c.loss < 0 || !Number.isFinite(source) || source <= 0) throw new RangeError('Invalid channel')
   const delay = c.length * Math.sqrt(c.er) / 0.299792458
-  const sourceGamma = (txOhms - c.z0) / (txOhms + c.z0)
+  const sourceGamma = (source - c.z0) / (source + c.z0)
   const loadGamma = (c.load - c.z0) / (c.load + c.z0)
-  const transmission = 2 * c.z0 * Math.sqrt(txOhms * c.load) * 2 /
-    ((txOhms + c.z0) * (c.load + c.z0))
+  const transmission = 2 * c.z0 * Math.sqrt(source * c.load) * 2 /
+    ((source + c.z0) * (c.load + c.z0))
   return { delay, at(ghz: number) {
     if (!Number.isFinite(ghz) || ghz < 0) throw new RangeError('Expected a nonnegative frequency')
     // sqrt(f) attenuation and its associated phase lag (skin-effect approximation).
@@ -75,10 +75,13 @@ const txIm = new Float64Array(count)
 transform(txRe, txIm)
 
 export function eyeDiagram(c: Channel, rate: number) {
+  return eyeFromResponse(channelResponse(c), rate, 0.5 * Math.sqrt(c.load / txOhms))
+}
+
+// Vload / Vopen = S21 × ½√(Rload/Rsource) for real matched ports.
+export function eyeFromResponse(model: ReturnType<typeof channelResponse>, rate: number, voltageScale: number) {
   if (!Number.isFinite(rate) || rate <= 0) throw new RangeError('Invalid NRZ rate')
-  const model = channelResponse(c)
   const re = new Float64Array(count), im = new Float64Array(count)
-  const voltageScale = 0.5 * Math.sqrt(c.load / txOhms) // Vload / Vopen from power waves.
   for (let k = 0; k <= count / 2; k++) {
     const freq = k * rate / bits.length
     const [sr, si] = model.at(freq).s21

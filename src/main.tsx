@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { initial, simulate, type Line } from './physics'
+import { NeckChannelLab } from './NeckChannelLab'
+import { neckDefaults, readNeckLink } from './neck'
 import { NeckLab } from './NeckLab'
 import { Scope,fmt } from './Scope'
 import './style.css'
@@ -21,11 +23,12 @@ function Topology({p}:{p:Line}) {
  <g fill="#c9d1c8" textAnchor="middle"><text x="67" y="21">阶跃源 {p.volts} V</text><text x="160" y="34">Rs {Number(p.rs.toFixed(2))} Ω</text><text x="396" y="22">Z₀ {Number(p.z0.toFixed(2))} Ω · {p.length} m</text><text x="677" y="32">RL {Number.isFinite(p.rl)?Number(p.rl.toFixed(2)):'∞'} Ω</text></g></svg></section>
 }
 function currentLab() {
- const hash = window.location.hash.slice(1)
- return hash === 'pcb' || hash === 'guide' || hash === 'channel' || hash === 'pdn' || hash === 'neck' ? hash : 'tdr'
+ const hash = window.location.hash.slice(1).split('?')[0]
+ return hash === 'pcb' || hash === 'guide' || hash === 'channel' || hash === 'pdn' || hash === 'neck' || hash === 'neck-channel' ? hash : 'tdr'
 }
 function App(){
  const [p,setP]=useState<Line>(initial), [lab,setLab]=useState(currentLab)
+ const [neckSettings,setNeckSettings]=useState(()=>readNeckLink(window.location.hash)??neckDefaults)
  const [channelSettings,setChannelSettings]=useState(channelDefaults)
  const [pdnSettings,setPdnSettings]=useState(pdnDefaults)
  const [topic,setTopic]=useState(0)
@@ -44,21 +47,26 @@ function App(){
  }
  const [stack,setStack]=useState(defaultStackup)
  useEffect(()=>{
-  const navigate=()=>setLab(currentLab())
+  const navigate=()=>{
+    const settings=readNeckLink(window.location.hash)
+    if(settings) setNeckSettings(settings)
+    setLab(currentLab())
+  }
   window.addEventListener('hashchange',navigate)
   return ()=>window.removeEventListener('hashchange',navigate)
  },[])
- const lesson=lab==='guide', pcb=lab==='pcb', channel=lab==='channel', pdn=lab==='pdn', neck=lab==='neck'
+ const lesson=lab==='guide', pcb=lab==='pcb', channel=lab==='channel', pdn=lab==='pdn', neck=lab==='neck', neckChannel=lab==='neck-channel'
  const presets=[['失配负载',15,100],['完全匹配',p.z0,p.z0],['开路',p.z0,Infinity],['短路',p.z0,0]] as const
  const m=simulate(p)
  function control(key:keyof Line,label:string,unit:string,min:number,max:number,step:number){
   return <label className="control" key={key}><span>{label}</span><output>{Number(p[key].toFixed(key==='er'?3:2))} <small>{unit}</small></output><input aria-label={label} type="range" min={min} max={max} step={step} value={p[key]} onChange={e=>setP({...p,[key]:+e.target.value})}/></label>
  }
- return <><header><div className="nav-inner"><div className="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#b1f66e"/><path d="M5 22h6l4-13 5 19 4-14 2 6h5" stroke="#182411" strokeWidth="2.6" fill="none" strokeLinejoin="round"/></svg>SignalForge</div><nav>{[['tdr','传输线 TDR'],['pcb','PCB 阻抗'],['channel','S 参数与眼图'],['pdn','PDN 电源'],['guide','知识中心']].map(([id,label])=><button key={id} aria-pressed={lab===id||(neck&&id==='tdr')} onClick={()=>{setTrial(null);window.location.hash=id}}>{label}</button>)}</nav><span className="local">● <em>本地计算</em></span></div></header>
- <main><div className="eyebrow"><i/> {lesson?'ENGINEERING KNOWLEDGE':pdn?'POWER INTEGRITY LAB':'SIGNAL INTEGRITY LAB'}</div><div className="hero"><div><h1>{neck?'局部颈缩 TDR 实验台':pdn?'PDN 电源完整性实验台':channel?'S 参数与眼图实验台':pcb?'PCB 微带线阻抗实验台':lesson?'工程知识中心':'传输线与 TDR 实验台'}</h1><p>{neck?'移动局部高阻抗段，用两个界面的反射前沿定位缺陷。':pdn?'调整去耦支路，观察负载端阻抗与反谐振峰。':channel?'改变通道和端接，比较频域传输与接收端的采样余量。':pcb?'调整截面尺寸和基材，预测这条走线接入现有负载后的回波。':lesson?'从工程问题出发，比较两组只改变一个条件的实验。':'改变端接与传输条件，观察阶跃信号如何传播、反射与叠加。'}</p></div>{!lesson&&<span className="modeltag">◇ &nbsp; {pdn?'集中参数 RLC 模型':channel?'有损双端口模型':pcb?'准静态微带线模型':'无损传输线模型'}</span>}</div>
+ return <><header><div className="nav-inner"><div className="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#b1f66e"/><path d="M5 22h6l4-13 5 19 4-14 2 6h5" stroke="#182411" strokeWidth="2.6" fill="none" strokeLinejoin="round"/></svg>SignalForge</div><nav>{[['tdr','传输线 TDR'],['pcb','PCB 阻抗'],['channel','S 参数与眼图'],['pdn','PDN 电源'],['guide','知识中心']].map(([id,label])=><button key={id} aria-pressed={lab===id||(neck&&id==='tdr')||(neckChannel&&id==='channel')} onClick={()=>{setTrial(null);window.location.hash=id}}>{label}</button>)}</nav><span className="local">● <em>本地计算</em></span></div></header>
+ <main><div className="eyebrow"><i/> {lesson?'ENGINEERING KNOWLEDGE':pdn?'POWER INTEGRITY LAB':'SIGNAL INTEGRITY LAB'}</div><div className="hero"><div><h1>{neckChannel?'局部颈缩的 S 参数与眼图':neck?'局部颈缩 TDR 实验台':pdn?'PDN 电源完整性实验台':channel?'S 参数与眼图实验台':pcb?'PCB 微带线阻抗实验台':lesson?'工程知识中心':'传输线与 TDR 实验台'}</h1><p>{neckChannel?'改变颈缩长度，跟踪两个界面的干涉频率，比较同一串数据经过两条走线后的眼高。':neck?'移动局部高阻抗段，用两个界面的反射前沿定位缺陷。':pdn?'调整去耦支路，观察负载端阻抗与反谐振峰。':channel?'改变通道和端接，比较频域传输与接收端的采样余量。':pcb?'调整截面尺寸和基材，预测这条走线接入现有负载后的回波。':lesson?'从工程问题出发，比较两组只改变一个条件的实验。':'改变端接与传输条件，观察阶跃信号如何传播、反射与叠加。'}</p></div>{!lesson&&<span className="modeltag">◇ &nbsp; {neckChannel?'无损三段传输线模型':pdn?'集中参数 RLC 模型':channel?'有损双端口模型':pcb?'准静态微带线模型':'无损传输线模型'}</span>}</div>
  {(lab==='tdr'||neck)&&<div className="neck-tabs"><a href="#tdr" aria-current={neck?undefined:'page'}>均匀传输线</a><a href="#neck" aria-current={neck?'page':undefined}>局部颈缩与缺陷定位</a></div>}
+ {(channel||neckChannel)&&<div className="neck-tabs"><a href="#channel" aria-current={channel?'page':undefined}>均匀通道</a><a href="#neck-channel" aria-current={neckChannel?'page':undefined}>局部颈缩对照</a></div>}
  {trial&&(trial.setup.lab===lab||(trial.setup.lab==='pcb'&&lab==='tdr'))&&<section className="lesson-prompt"><strong>验证实验 · {trial.label}</strong><p>{lessons[topic].measure} 载入参数的预期读数为 {trial.reading}。</p><button onClick={()=>{window.location.hash='guide';window.scrollTo(0,0)}}>回到问题，比较另一组</button></section>}
- {neck?<NeckLab/>:pdn?<PdnLab initialCursorHz={trial?.setup.lab==='pdn'?trial.setup.cursorHz:undefined} s={pdnSettings} change={setPdnSettings}/>:channel?<ChannelLab stack={stack} settings={channelSettings} change={setChannelSettings}/>:pcb?<Pcb stack={stack} change={setStack} line={p} apply={result=>{
+ {neckChannel?<NeckChannelLab settings={neckSettings} change={setNeckSettings}/>:neck?<NeckLab settings={neckSettings} change={setNeckSettings}/>:pdn?<PdnLab initialCursorHz={trial?.setup.lab==='pdn'?trial.setup.cursorHz:undefined} s={pdnSettings} change={setPdnSettings}/>:channel?<ChannelLab stack={stack} settings={channelSettings} change={setChannelSettings}/>:pcb?<Pcb stack={stack} change={setStack} line={p} apply={result=>{
    setP(previous=>({...previous,...result}))
    window.location.hash='tdr'
   }}/>:lesson?<Knowledge index={topic} select={i=>{setTopic(i);setTrial(null)}} launch={launch}/>:
@@ -68,7 +76,7 @@ function App(){
  <h3>传输线</h3>{control('z0','特性阻抗 Z₀','Ω',1,300,0.01)}{control('length','线路长度','m',.1,3,.05)}{control('er','有效介电常数','',1,10,.001)}
  <h3>激励与负载</h3>{control('rs','源阻抗 Rs','Ω',0,300,.01)}{Number.isFinite(p.rl)?control('rl','负载阻抗 RL','Ω',0,300,.01):<div className="open">负载阻抗 RL <button onClick={()=>setP({...p,rl:100})}>∞ Ω · 切换为电阻</button></div>}
  {control('volts','阶跃幅度','V',.1,3.3,.1)}{control('rise','上升时间（0–100%）','ns',0,5,.1)}</div></aside></div>}
- {!neck&&!lesson&&!pcb&&!channel&&!pdn&&<details className="limits"><summary>模型假设与计算边界</summary><p>采用均匀、无损、无色散的单段传输线，固定有效介电常数，纯电阻源与负载。激励为线性斜坡，0 ns 表示理想阶跃。显示 10 个单程传播时间内的反射叠加，纵轴为端口总电压。模型忽略连接器、导体损耗、介质损耗和探头带宽，适合研究反射机理；实际布板仍需场求解或测量验证。</p></details>}</main><footer>SignalForge <span>SI / PI VIRTUAL LABORATORY</span></footer></>
+ {!neckChannel&&!neck&&!lesson&&!pcb&&!channel&&!pdn&&<details className="limits"><summary>模型假设与计算边界</summary><p>采用均匀、无损、无色散的单段传输线，固定有效介电常数，纯电阻源与负载。激励为线性斜坡，0 ns 表示理想阶跃。显示 10 个单程传播时间内的反射叠加，纵轴为端口总电压。模型忽略连接器、导体损耗、介质损耗和探头带宽，适合研究反射机理；实际布板仍需场求解或测量验证。</p></details>}</main><footer>SignalForge <span>SI / PI VIRTUAL LABORATORY</span></footer></>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
 

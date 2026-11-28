@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { defaultStackup, microstrip } from './microstrip'
-import { locateNeck, neckDefaults, neckResponse, windowNs } from './neck'
+import { locateNeck, neckChannelLink, neckControls, neckDefaults, neckResponse, windowNs } from './neck'
 import './neck.css'
 
 const normal=microstrip(defaultStackup)
@@ -8,8 +8,9 @@ const x=(t:number)=>55+t/windowNs*710
 const y=(mv:number)=>213-mv*.84
 const roundTime=(t:number)=>Math.max(0,Math.min(windowNs,Math.round(t*100)/100))
 
-export function NeckLab() {
-  const [s,set]=useState(neckDefaults),[blind,setBlind]=useState(false),[checked,check]=useState(false)
+export function NeckLab({settings,change}:{settings:typeof neckDefaults; change:(s:typeof neckDefaults)=>void}) {
+  const [unknown,setUnknown]=useState<typeof neckDefaults|null>(null),[checked,check]=useState(false)
+  const blind=unknown!==null, s=unknown??settings
   const [a,setA]=useState(3),[b,setB]=useState(5),[cursor,select]=useState<'A'|'B'>('A')
   const narrow=microstrip({...defaultStackup,width:s.width})
   const m=neckResponse(normal,narrow,s.start,s.length,s.rise)
@@ -17,14 +18,10 @@ export function NeckLab() {
   const visible=!blind||checked
   const move=(t:number)=>{(cursor==='A'?setA:setB)(roundTime(t))}
   function mystery() {
-    set({...neckDefaults,start:100+Math.floor(Math.random()*56)*10,length:70+Math.floor(Math.random()*13)*10})
-    setBlind(true);check(false);setA(1);setB(2);select('A')
+    setUnknown({...neckDefaults,start:100+Math.floor(Math.random()*56)*10,length:70+Math.floor(Math.random()*13)*10})
+    check(false);setA(1);setB(2);select('A')
   }
-  function reset() {set(neckDefaults);setBlind(false);check(false);setA(3);setB(5);select('A')}
-  const controls=[
-    ['start','颈缩起点','mm',50,750,1],['length','颈缩长度','mm',5,240,1],
-    ['width','局部线宽','mm',.10,.40,.01],['rise','上升时间（0–100%）','ns',.05,1,.05]
-  ] as const
+  function reset() {change(neckDefaults);setUnknown(null);check(false);setA(3);setB(5);select('A')}
   return <div className="bench neck"><div className="left">
     {!blind&&<section className="panel"><div className="panel-head"><h2>走线俯视图</h2><small>总长 1000 mm</small></div>
       <svg className="neck-board" viewBox="0 0 800 110" role="img" aria-label={`正常线、局部颈缩、正常线；颈缩起点 ${s.start} mm，长度 ${s.length} mm`}>
@@ -55,11 +52,12 @@ export function NeckLab() {
       {checked&&guess&&<p role="status">设定起点 {s.start} mm，长度 {s.length} mm。起点误差 {(guess.start-s.start).toFixed(1)} mm，长度误差 {(guess.length-s.length).toFixed(1)} mm（估算 − 设定）。</p>}
     </section></div>
     <aside className="panel"><div className="panel-head"><h2>{blind?'盲测参数':'局部几何与激励'}</h2><button className="reset" onClick={reset}>↺ 重置</button></div>
-      <div className="neck-settings">{!blind&&controls.map(([key,label,unit,min,max,step])=><label className="control" key={key}><span>{label}</span><output>{s[key]} {unit}</output>
-        <input aria-label={label} type="range" min={min} max={max} step={step} value={s[key]} onChange={e=>{set({...s,[key]:+e.target.value});check(false)}}/></label>)}
+      <div className="neck-settings">{!blind&&neckControls.map(([key,label,unit,min,max,step])=><label className="control" key={key}><span>{label}</span><output>{s[key]} {unit}</output>
+        <input aria-label={label} type="range" min={min} max={max} step={step} value={s[key]} onChange={e=>{change({...s,[key]:+e.target.value});check(false)}}/></label>)}
         <p>两端均匹配正常线 {normal.z0.toFixed(2)} Ω；局部 {narrow.z0.toFixed(2)} Ω。正常段波速 {m.v0.toFixed(1)} mm/ns，局部 {m.v1.toFixed(1)} mm/ns。</p>
         {blind&&<p>几何位置已隐藏。1 V 阶跃，上升时间 {s.rise} ns，图中已扣除匹配线的发射波。</p>}
         <button className="action" onClick={mystery}>{blind?'换一个盲测缺陷':'生成未知缺陷，开始盲测'}</button>
+        {visible&&<div><a className="channel-link" href={neckChannelLink(s)} onClick={()=>window.scrollTo(0,0)}>用这段颈缩比较 S 参数与眼图 →</a></div>}
       </div>
       {visible&&<div className="port-note"><b>{m.gamma===0?'等宽对照：没有界面回波':m.plateau?'第一前沿完成后才出现第二回波':'两道回波前沿重叠或刚好相接'}</b>
         <p>理论传播时刻 {m.first.toFixed(2)} / {m.second.toFixed(2)} ns。间隔 {m.spacing.toFixed(2)} ns，上升时间 {s.rise.toFixed(2)} ns。</p>
