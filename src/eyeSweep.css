@@ -23,4 +23,23 @@
 .sweep-eyes figcaption b {font:16px var(--mono)}
 .sweep-eyes .eye-trace {stroke:currentColor}
 .sweep-eyes .chart-axes text {font-size:17px}
+.rail-hit,.rail-buttons button {cursor:pointer}
+.rail-buttons {display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px}
+.rail-buttons button {padding:4px 8px;border:1px solid var(--edge);border-radius:4px;color:var(--soft);font-size:13px}
+.rail-buttons button[aria-pressed=true] {border-color:currentColor;color:inherit}
+.trace-context {padding:14px 20px}
+.trace-context h3,.trace-inspector b {font-size:15px}
+.trace-context p,.trace-inspector p {font-size:14px;color:var(--soft);line-height:1.65;margin-top:5px}
+.bit-history {display:flex;gap:4px;flex-wrap:wrap;margin-top:12px}
+.bit-history div {border:1px solid var(--edge);border-radius:4px;display:grid;min-width:36px;text-align:center;padding:4px;color:var(--soft);font:12px var(--mono)}
+.bit-history b {color:#e3eae1}
+.bit-history .bit-now {border-color:var(--lime);color:var(--lime)}
+.bit-history .bit-echo {border-color:#bd925e;color:#f5b16b}
+.bit-history span {font-size:11px;min-height:14px}
+.echo-scroll {overflow-x:auto;padding:0 20px 12px}
+.echo-scroll table {width:100%;border-collapse:collapse;font:14px var(--mono),"Microsoft YaHei",sans-serif}
+.echo-scroll td,.echo-scroll th {padding:8px 10px;border-bottom:1px solid var(--edge);text-align:left;white-space:nowrap}
+.echo-scroll thead th {color:var(--soft);font-size:13px;font-weight:500}
+.channel .echo-ruler {width:min(100%,850px);margin:0 auto 10px}
+.echo-ruler text {fill:var(--soft);font:12px var(--mono),"Microsoft YaHei",sans-serif}
 @media(max-width:800px){.sweep-main,.sweep-eyes{grid-template-columns:1fr}.sweep-eyes figure+figure{border-top:1px solid var(--edge);border-left:0}}

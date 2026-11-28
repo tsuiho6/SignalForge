@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { channelDefaults, eyeFromResponse } from './channel'
-import { EyePlot } from './ChannelPlots'
+import { EyePlot, railLabels, type EyeRail } from './ChannelPlots'
+import { EyeTraceInspector } from './EyeTraceInspector'
 import { scanNeckEyes, sweepCases, sweepRates } from './eyeSweep'
 import { neckChannelLink, neckDefaults, speed } from './neck'
 import './eyeSweep.css'
@@ -47,6 +48,7 @@ export function EyeSweepLab({settings}:{settings:typeof neckDefaults}) {
   const {start,width}=settings
   const scan=useMemo(()=>scanNeckEyes(start,width),[start,width])
   const [index,setIndex]=useState(sweepRates.indexOf(channelDefaults.rate))
+  const [picked,pick]=useState<{line:number;rail:EyeRail}>({line:0,rail:'minOne'})
   const eyePanel=useRef<HTMLElement>(null)
   const current=scan.points[index]
   const eyes=useMemo(()=>scan.models.map(model=>eyeFromResponse(model,current.rate,.5)),[scan,current.rate])
@@ -74,9 +76,16 @@ export function EyeSweepLab({settings}:{settings:typeof neckDefaults}) {
     </aside></div>
     <section className="panel" ref={eyePanel}><div className="panel-head"><h2>{current.rate} Gb/s 的接收眼图</h2><small>中心采样 0.5 UI · 共用纵轴 / V</small></div>
       <div className="sweep-eyes">{sweepCases.map(({label},i)=><figure key={label} style={{color:colors[i]}}><figcaption>{label}<b>{mv(current.heights[i])} mV</b></figcaption>
-        <EyePlot eye={eyes[i]} bottom={bottom} top={top} label={label+'接收眼图'}/></figure>)}</div>
+        <EyePlot eye={eyes[i]} bottom={bottom} top={top} label={label+'接收眼图'}
+          selected={picked.line===i?picked.rail:undefined} onPick={rail=>pick({line:i,rail})}/>
+        <div className="rail-buttons">{(['minOne','maxZero'] as const).map(rail=><button key={rail}
+          aria-label={label+' '+railLabels[rail]} aria-pressed={picked.line===i&&picked.rail===rail}
+          onClick={()=>pick({line:i,rail})}>{railLabels[rail]} · {(eyes[i][rail]*1000).toFixed(2)} mV</button>)}</div>
+      </figure>)}</div>
       <div className="chart-foot">1 UI = {(1000/current.rate).toFixed(1)} ps<span>颈缩内一次往返：100 mm 为 {(200/velocity*current.rate).toFixed(2)} UI，200 mm 为 {(400/velocity*current.rate).toFixed(2)} UI。</span></div>
     </section>
+    <EyeTraceInspector models={scan.models} eyes={eyes} rate={current.rate} peak={scan.widest.rate}
+      selectRate={r=>setIndex(sweepRates.indexOf(r))} line={picked.line} rail={picked.rail}/>
     <details className="limits"><summary>为什么峰谷频率翻倍，中心眼高却可能接近？</summary><p>频响峰谷由颈缩内部的往返延迟决定。眼高还取决于延迟回波落在哪一个比特，以及它在中心采样时遇到的前后码型。点击曲线选速率，对照三幅眼图的上、下轨迹与中心开口。</p>
       <p>沿用上一课的无损三段线、1 V 开路摆幅、40 ps 上升时间的 NRZ 发送器、128 位周期码型和每 UI 32 点的采样。每条线分别扣除单程延迟。扫描在离散速率上比较最低高电平与最高低电平之差；最大差值只适用于这些采样速率、码型与采样相位。TDR 的阶跃上升时间只用于返回 TDR 的工况。</p></details>
   </div>

@@ -16,8 +16,11 @@ export function Axes({xs,ys,unit}:{xs:string[];ys:string[];unit:string}) {
   })}<text x="707" y="199" textAnchor="end">{unit}</text></g>
 }
 
-export function EyePlot({eye,bottom,top,label}:{
+export type EyeRail='minOne'|'maxZero'
+export const railLabels={minOne:'最低的 1',maxZero:'最高的 0'} as const
+export function EyePlot({eye,bottom,top,label,onPick,selected}:{
   eye:ReturnType<typeof eyeFromResponse>; bottom:number; top:number; label:string
+  onPick?:(rail:EyeRail)=>void; selected?:EyeRail
 }) {
   const voltsY=(v:number)=>fy((v-bottom)/(top-bottom))
   return <svg viewBox="0 0 720 205" role="img" aria-label={label}>
@@ -25,5 +28,15 @@ export function EyePlot({eye,bottom,top,label}:{
         {eye.traces.map((t,i)=><polyline key={i} className="eye-trace" points={t.map((v,j)=>fx(j/(t.length-1)).toFixed(2)+','+voltsY(v).toFixed(2)).join(' ')}/>)}
         <path className="nyquist-line" d="M365 18v140"/>
         {eye.opening>0&&<path className="eye-height" d={`M359 ${voltsY(eye.minOne)}h12m-6 0V${voltsY(eye.maxZero)}m-6 0h12`}/>}
+        {onPick&&(['minOne','maxZero'] as const).map(rail=>{
+          const trace=eye.traces[rail==='minOne'?eye.minOneTrace:eye.maxZeroTrace]
+          const d=trace.map((v,j)=>(j?'L':'M')+fx(j/(trace.length-1)).toFixed(2)+' '+voltsY(v).toFixed(2)).join('')
+          return <g key={rail} className="rail-hit" onClick={()=>onPick(rail)}>
+            <title>{label} · {railLabels[rail]}</title>
+            <path d={d} fill="none" stroke="transparent" strokeWidth="14"/>
+            <path d={d} fill="none" stroke="currentColor" strokeWidth={selected===rail?3:1} opacity={selected===rail?1:.5}/>
+            <circle cx={fx(.5)} cy={voltsY(eye[rail])} r={selected===rail?5.5:4} fill={selected===rail?'white':'#111713'} stroke="currentColor" strokeWidth="2"/>
+          </g>
+        })}
       </svg>
 }

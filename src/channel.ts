@@ -69,6 +69,10 @@ for (let i = 0; i < 127; i++) {
   register = ((register << 1) & 127) | (((register >> 6) ^ (register >> 5)) & 1)
 }
 bits.push(0) // Balance the repeated 128-bit test word.
+export function patternIndex(index:number) {
+  return ((index % bits.length) + bits.length) % bits.length
+}
+export function patternBit(index:number) { return bits[patternIndex(index)] }
 const count = bits.length * samplesPerUI
 const txRe = Float64Array.from({length:count}, (_,i)=>bits[Math.floor(i/samplesPerUI)])
 const txIm = new Float64Array(count)
@@ -95,14 +99,14 @@ export function eyeFromResponse(model: ReturnType<typeof channelResponse>, rate:
   }
   im[count/2] = 0
   transform(re, im, true)
-  let minOne = Infinity, maxZero = -Infinity
+  let minOne = Infinity, maxZero = -Infinity, minOneTrace=0, maxZeroTrace=0
   const traces = bits.map((bit,b)=>{
     const middle = re[b*samplesPerUI + samplesPerUI/2]
-    if (bit) minOne = Math.min(minOne,middle)
-    else maxZero = Math.max(maxZero,middle)
+    if (bit===1 && middle<minOne) {minOne=middle; minOneTrace=b}
+    if (bit===0 && middle>maxZero) {maxZero=middle; maxZeroTrace=b}
     return Array.from({length:2*samplesPerUI+1},(_,i)=>
       re[(count+b*samplesPerUI+i-samplesPerUI/2)%count])
   })
-  return { traces, opening: Math.max(0,minOne-maxZero), minOne, maxZero }
+  return { traces, opening: Math.max(0,minOne-maxZero), minOne, maxZero, minOneTrace, maxZeroTrace }
 }
 
