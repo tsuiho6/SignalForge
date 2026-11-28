@@ -38,3 +38,11 @@
 .case-wave text {fill:#c1cdbd;font:13px var(--mono),sans-serif}
 .case-evidence {border-left:3px solid #789865;padding-left:16px;margin-top:18px}
 .case-evidence .action {margin-top:12px}
+.blind-steps span {padding:8px 4px;color:var(--soft)}
+.blind-steps [aria-current=step] {color:var(--lime);border-bottom:2px solid var(--lime)}
+.blind-rise {max-width:540px;margin:16px 0}
+.blind-tdr .neck .panel-head h2 {font-size:16px;margin:0}
+.blind-tdr .neck-est {margin-top:12px}
+.blind-unclear {display:inline-flex;align-items:center;gap:6px;padding:6px 0}
+.blind-unclear input {accent-color:var(--lime)}
+.blind-results {overflow-x:auto}

@@ -1,12 +1,10 @@
 import { useState } from 'react'
 import { defaultStackup, microstrip } from './microstrip'
-import { locateNeck, neckChannelLink, neckControls, neckDefaults, neckResponse, windowNs } from './neck'
+import { locateNeck, neckChannelLink, neckControls, neckDefaults, neckResponse } from './neck'
+import { NeckScope } from './NeckScope'
 import './neck.css'
 
 const normal=microstrip(defaultStackup)
-const x=(t:number)=>55+t/windowNs*710
-const y=(mv:number)=>213-mv*.84
-const roundTime=(t:number)=>Math.max(0,Math.min(windowNs,Math.round(t*100)/100))
 
 export function NeckLab({settings,change}:{settings:typeof neckDefaults; change:(s:typeof neckDefaults)=>void}) {
   const [unknown,setUnknown]=useState<typeof neckDefaults|null>(null),[checked,check]=useState(false)
@@ -16,7 +14,6 @@ export function NeckLab({settings,change}:{settings:typeof neckDefaults; change:
   const m=neckResponse(normal,narrow,s.start,s.length,s.rise)
   const guess=b>a && m.gamma!==0?locateNeck(a,b,m.v0,m.v1):null
   const visible=!blind||checked
-  const move=(t:number)=>{(cursor==='A'?setA:setB)(roundTime(t))}
   function mystery() {
     setUnknown({...neckDefaults,start:100+Math.floor(Math.random()*56)*10,length:70+Math.floor(Math.random()*13)*10})
     check(false);setA(1);setB(2);select('A')
@@ -33,19 +30,7 @@ export function NeckLab({settings,change}:{settings:typeof neckDefaults; change:
           <path d={`M${s.start*.7} -26v55h${s.length*.7}v-55`} fill="none" stroke="#b1f66e" strokeDasharray="3 3"/>
         </g><text x="48" y="94">源端 · 0 mm</text><text x="748" y="94" textAnchor="end">匹配负载 · 1000 mm</text>
       </svg></section>}
-    <section className="panel"><div className="panel-head"><h2>源端反射电压</h2><small>发射前沿起点 t = 0</small></div>
-      <svg className="neck-wave" viewBox="0 0 800 260" role="img" aria-label="扣除无缺陷参考线后的源端反射波形与两个时间游标"
-        onPointerDown={e=>{const box=e.currentTarget.getBoundingClientRect();move(((e.clientX-box.left)/box.width*800-55)/710*windowNs)}}>
-        <text x="8" y="18">mV</text><text x="786" y="250" textAnchor="end">ns</text>
-        {[0,50,100,150,200].map(v=><g key={v}><path className="grid" d={`M55 ${y(v)}H765`}/><text x="46" y={y(v)+4} textAnchor="end">{v}</text></g>)}
-        {[0,2,4,6,8,10,12,14].map(t=><g key={t}><path className="grid" d={`M${x(t)} 34V225`}/><text x={x(t)} y="245" textAnchor="middle">{t}</text></g>)}
-        <polyline points={m.knots.map(t=>x(t)+','+y(m.reflected(t)*1000)).join(' ')} fill="none" stroke="#b1f66e" strokeWidth="2.6"/>
-        {([[a,'A','#b4cbff'],[b,'B','#f5b16b']] as const).map(([t,id,color])=>{return <g key={id}><path d={`M${x(t)} 32V225`} stroke={color} strokeDasharray="4 4"/><text x={x(t)} y="25" textAnchor="middle" style={{fill:color}}>{id}</text></g>})}
-      </svg>
-      <div className="neck-cursors"><div className="switch">{(['A','B'] as const).map(id=><button key={id} aria-pressed={cursor===id} onClick={()=>select(id)}>放置 {id}</button>)}</div>
-        <span>点击曲线定位，或用滑块、方向键微调。</span></div>
-      <div className="neck-cursors">{(['A','B'] as const).map(id=><label key={id}>{id} <output>{(id==='A'?a:b).toFixed(2)} ns</output>
-        <input aria-label={'时间游标 '+id} type="range" min={0} max={windowNs} step={.01} value={id==='A'?a:b} onChange={e=>(id==='A'?setA:setB)(+e.target.value)}/></label>)}</div></section>
+    <NeckScope cursor={cursor} select={select} m={m} a={a} b={b} setA={setA} setB={setB}/>
     <section className="panel neck-inverse"><h2>从回波反推缺陷</h2><p>把 A 放在正回波开始上升的拐点，B 放在第一次负回波开始改变斜率的拐点。使用前沿起点，勿将峰顶当作到达时刻。</p>
       {guess?<div className="neck-est"><span>估算起点 <b>{guess.start.toFixed(1)} mm</b></span><span>估算长度 <b>{guess.length.toFixed(1)} mm</b></span></div>:<p role="status">{m.gamma===0?'全线等宽，没有可供定位的回波。':'请将 B 放在 A 之后，再估算长度。'}</p>}
       <button className="action" disabled={!guess} onClick={()=>check(true)}>核对位置与长度</button>

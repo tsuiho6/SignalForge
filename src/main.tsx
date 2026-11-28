@@ -25,7 +25,7 @@ function Topology({p}:{p:Line}) {
 }
 function currentLab() {
  const hash = window.location.hash.slice(1).split('?')[0]
- return hash === 'pcb' || hash === 'guide' || hash === 'neck-case' || hash === 'channel' || hash === 'pdn' || hash === 'neck' || hash === 'neck-channel' || hash === 'neck-sweep' ? hash : 'tdr'
+ return hash === 'pcb' || hash === 'guide' || hash === 'neck-case' || hash === 'blind-tdr' || hash === 'channel' || hash === 'pdn' || hash === 'neck' || hash === 'neck-channel' || hash === 'neck-sweep' ? hash : 'tdr'
 }
 function App(){
  const [p,setP]=useState<Line>(initial), [lab,setLab]=useState(currentLab)
@@ -56,7 +56,7 @@ function App(){
   window.addEventListener('hashchange',navigate)
   return ()=>window.removeEventListener('hashchange',navigate)
  },[])
- const lesson=lab==='guide'||lab==='neck-case', pcb=lab==='pcb', channel=lab==='channel', pdn=lab==='pdn', neck=lab==='neck', neckChannel=lab==='neck-channel', sweep=lab==='neck-sweep'
+ const lesson=lab==='guide'||lab==='neck-case'||lab==='blind-tdr', pcb=lab==='pcb', channel=lab==='channel', pdn=lab==='pdn', neck=lab==='neck', neckChannel=lab==='neck-channel', sweep=lab==='neck-sweep'
  const flipPreset=sweep && new URLSearchParams(window.location.hash.split('?')[1]).get('trial')==='flip'
  const presets=[['失配负载',15,100],['完全匹配',p.z0,p.z0],['开路',p.z0,Infinity],['短路',p.z0,0]] as const
  const m=simulate(p)
@@ -64,14 +64,14 @@ function App(){
   return <label className="control" key={key}><span>{label}</span><output>{Number(p[key].toFixed(key==='er'?3:2))} <small>{unit}</small></output><input aria-label={label} type="range" min={min} max={max} step={step} value={p[key]} onChange={e=>setP({...p,[key]:+e.target.value})}/></label>
  }
  return <><header><div className="nav-inner"><div className="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#b1f66e"/><path d="M5 22h6l4-13 5 19 4-14 2 6h5" stroke="#182411" strokeWidth="2.6" fill="none" strokeLinejoin="round"/></svg>SignalForge</div><nav>{[['tdr','传输线 TDR'],['pcb','PCB 阻抗'],['channel','S 参数与眼图'],['pdn','PDN 电源'],['guide','知识中心']].map(([id,label])=><button key={id} aria-pressed={lab===id||(lesson&&id==='guide')||(neck&&id==='tdr')||((neckChannel||sweep)&&id==='channel')} onClick={()=>{setTrial(null);window.location.hash=id}}>{label}</button>)}</nav><span className="local">● <em>本地计算</em></span></div></header>
- <main><div className="eyebrow"><i/> {lesson?'ENGINEERING KNOWLEDGE':pdn?'POWER INTEGRITY LAB':'SIGNAL INTEGRITY LAB'}</div><div className="hero"><div><h1>{sweep?'数据速率与中心眼高':neckChannel?'局部颈缩的 S 参数与眼图':neck?'局部颈缩 TDR 实验台':pdn?'PDN 电源完整性实验台':channel?'S 参数与眼图实验台':pcb?'PCB 微带线阻抗实验台':lesson?'工程知识中心':'传输线与 TDR 实验台'}</h1><p>{sweep?'点选扫描曲线，对照两种颈缩长度与均匀线在同一速率下的眼图。':neckChannel?'改变颈缩长度，跟踪两个界面的干涉频率，比较同一串数据经过两条走线后的眼高。':neck?'移动局部高阻抗段，用两个界面的反射前沿定位缺陷。':pdn?'调整去耦支路，观察负载端阻抗与反谐振峰。':channel?'改变通道和端接，比较频域传输与接收端的采样余量。':pcb?'调整截面尺寸和基材，预测这条走线接入现有负载后的回波。':lab==='neck-case'?'先作预测，再用波形、比特时序和采样精度核对工程判断。':lesson?'从工程问题出发，比较两组只改变一个条件的实验。':'改变端接与传输条件，观察阶跃信号如何传播、反射与叠加。'}</p></div>{!lesson&&<span className="modeltag">◇ &nbsp; {(neckChannel||sweep)?'无损三段传输线模型':pdn?'集中参数 RLC 模型':channel?'有损双端口模型':pcb?'准静态微带线模型':'无损传输线模型'}</span>}</div>
+ <main><div className="eyebrow"><i/> {lesson?'ENGINEERING KNOWLEDGE':pdn?'POWER INTEGRITY LAB':'SIGNAL INTEGRITY LAB'}</div><div className="hero"><div><h1>{sweep?'数据速率与中心眼高':neckChannel?'局部颈缩的 S 参数与眼图':neck?'局部颈缩 TDR 实验台':pdn?'PDN 电源完整性实验台':channel?'S 参数与眼图实验台':pcb?'PCB 微带线阻抗实验台':lesson?'工程知识中心':'传输线与 TDR 实验台'}</h1><p>{sweep?'点选扫描曲线，对照两种颈缩长度与均匀线在同一速率下的眼图。':neckChannel?'改变颈缩长度，跟踪两个界面的干涉频率，比较同一串数据经过两条走线后的眼高。':neck?'移动局部高阻抗段，用两个界面的反射前沿定位缺陷。':pdn?'调整去耦支路，观察负载端阻抗与反谐振峰。':channel?'改变通道和端接，比较频域传输与接收端的采样余量。':pcb?'调整截面尺寸和基材，预测这条走线接入现有负载后的回波。':lab==='blind-tdr'?'在同一段未知走线上复测，比较上升时间对定位的影响。':lab==='neck-case'?'先作预测，再用波形、比特时序和采样精度核对工程判断。':lesson?'从工程问题出发，比较两组只改变一个条件的实验。':'改变端接与传输条件，观察阶跃信号如何传播、反射与叠加。'}</p></div>{!lesson&&<span className="modeltag">◇ &nbsp; {(neckChannel||sweep)?'无损三段传输线模型':pdn?'集中参数 RLC 模型':channel?'有损双端口模型':pcb?'准静态微带线模型':'无损传输线模型'}</span>}</div>
  {(lab==='tdr'||neck)&&<div className="neck-tabs"><a href="#tdr" aria-current={neck?undefined:'page'}>均匀传输线</a><a href="#neck" aria-current={neck?'page':undefined}>局部颈缩与缺陷定位</a></div>}
  {(channel||neckChannel||sweep)&&<div className="neck-tabs"><a href="#channel" aria-current={channel?'page':undefined}>均匀通道</a><a href={neckChannelLink(neckSettings)} aria-current={neckChannel?'page':undefined}>局部颈缩对照</a><a href={neckChannelLink(neckSettings,'neck-sweep')} aria-current={sweep?'page':undefined}>速率扫描与眼高</a></div>}
  {trial&&(trial.setup.lab===lab||(trial.setup.lab==='pcb'&&lab==='tdr'))&&<section className="lesson-prompt"><strong>验证实验 · {trial.label}</strong><p>{lessons[topic].measure} 载入参数的预期读数为 {trial.reading}。</p><button onClick={()=>{window.location.hash='guide';window.scrollTo(0,0)}}>回到问题，比较另一组</button></section>}
  {sweep?<EyeSweepLab key={String(flipPreset)} settings={neckSettings} flipPreset={flipPreset}/>:neckChannel?<NeckChannelLab settings={neckSettings} change={setNeckSettings}/>:neck?<NeckLab settings={neckSettings} change={setNeckSettings}/>:pdn?<PdnLab initialCursorHz={trial?.setup.lab==='pdn'?trial.setup.cursorHz:undefined} s={pdnSettings} change={setPdnSettings}/>:channel?<ChannelLab stack={stack} settings={channelSettings} change={setChannelSettings}/>:pcb?<Pcb stack={stack} change={setStack} line={p} apply={result=>{
    setP(previous=>({...previous,...result}))
    window.location.hash='tdr'
-  }}/>:lesson?<Knowledge index={topic} diagnostic={lab==='neck-case'} select={i=>{setTopic(i);setTrial(null)}} launch={launch}/>:
+  }}/>:lesson?<Knowledge index={topic} page={lab} select={i=>{setTopic(i);setTrial(null)}} launch={launch}/>:
  <div className="bench"><div className="left"><Topology p={p}/><Scope m={m} rise={p.rise}/><div className="meters">{[['单程延迟',fmt(m.delay),'ns'],['首次回波',fmt(2*m.delay),'ns'],['负载反射系数',fmt(m.gl,3),'ΓL'],['发射幅度',fmt(m.launch,3),'V']].map(([s,v,u])=><div key={s}><small>{s}</small><strong>{v} <em>{u}</em></strong></div>)}</div>
  <section className="note"><h2>⌁ &nbsp; 波形解读</h2><p>入射波在 {fmt(m.delay)} ns 到达负载。{m.gl===0?'端接匹配，负载吸收入射波。':`负载产生${m.gl>0?'同':'反'}极性反射（${fmt(m.gl*m.launch,3)} V），在 ${fmt(2*m.delay)} ns 返回源端，使源端电压改变 ${fmt(m.launch*m.gl*(1+m.gs),3)} V。`}</p></section></div>
  <aside className="panel"><div className="panel-head"><h2><i>☷</i> 实验参数</h2><button className="reset" onClick={()=>setP({...initial})}>↺ 重置</button></div><div className="settings"><h3>端接预设</h3><div className="presets">{presets.map(([name,rs,rl])=><button key={name} aria-pressed={p.rs===rs&&p.rl===rl} onClick={()=>setP({...p,rs,rl})}>{name}</button>)}</div>
