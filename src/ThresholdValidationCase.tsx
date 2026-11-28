@@ -29,6 +29,7 @@ export function ThresholdValidationCase(){
   const flagged=current.samples.map((_,i)=>i).filter(i=>
     outcome(baseline.picks[i])!=='到达后确认'||outcome(candidate.picks[i])!=='到达后确认')
   function switchBatch(id:typeof batch){setBatch(id);setRecord(0)}
+  const replayRecord=batch==='validation'&&record===51?52:21
   return <article className="panel lesson-reader diagnostic threshold-case">
     <small>工程诊断 06 · 独立批次验证</small><h2>上批最快的参数，在新波形上还能通过吗？</h2>
     <p>锁定 24 mV / 连续 3 点和 14 mV / 连续 4 点。保持同一块板、12 mV RMS 噪声、1 ns 前沿及 20 ps 采样间隔，只更换 64 条记录的噪声。每条原始波形同时交给两种规则。</p>
@@ -57,5 +58,6 @@ export function ThresholdValidationCase(){
           <td>{ps===null?'—':(ps>0?'+':'')+ps+' ps'}</td><td>{outcome(p)}</td></tr>
       })}</tbody></table></div>
     <details className="limits"><summary>这次能判断什么？</summary><p>验证批沿用同一噪声生成器，顺次使用后续 64 个种子，与第五例的选参记录分开。严格越阈、首次连续段确认和 8 ns 观察窗均沿用上一例。两组中位数之差按各自到达后确认的子集计算。这个实验检验两套固定规则在新样本上的表现；要给全部 1,212 组排出新名次，需要另做扫描。有限模拟样本也无法确定实板上的长期误触发率。</p></details>
+    <p><a className="channel-link" href={'#trigger-replay?record='+replayRecord} onClick={()=>window.scrollTo(0,0)}>下一例：逐点回放第 {replayRecord} 条的误触发 →</a></p>
   </article>
 }

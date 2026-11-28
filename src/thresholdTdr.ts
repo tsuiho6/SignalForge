@@ -10,12 +10,16 @@ export function thresholdCaptures(batch:'selection'|'validation'='selection') {
 
 export type Crossing = {start:number; confirm:number}
 
+export function nextRunCount(previous:number,sampleV:number,thresholdV:number) {
+  return sampleV>thresholdV?previous+1:0
+}
+
 /** Indices of the first uninterrupted run strictly above the voltage threshold. */
 export function firstRun(samples:readonly number[],thresholdV:number,count:number):Crossing|null {
   if(!Number.isInteger(count)||count<1||!Number.isFinite(thresholdV))throw new RangeError('Invalid threshold rule')
   let run=0
   for(let i=0;i<samples.length;i++){
-    run=samples[i]>thresholdV?run+1:0
+    run=nextRunCount(run,samples[i],thresholdV)
     if(run===count)return {start:i-count+1,confirm:i}
   }
   return null

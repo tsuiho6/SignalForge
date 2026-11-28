@@ -71,3 +71,12 @@
 .validation-flags .action[aria-pressed=true] {border-color:var(--lime)}
 .threshold-key.validation-key span:first-child {color:#ffab74}
 .threshold-key.validation-key span:last-child {color:#76dbe0}
+.replay-wave g:has(>circle) {cursor:pointer}
+.replay-controls {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+.replay-controls label {display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.replay-controls input {accent-color:var(--lime)}
+.replay-controls button:disabled {opacity:.45;cursor:default}
+.replay-table td {font-variant-numeric:tabular-nums}
+.replay-table button {background:transparent;color:inherit;border:1px solid transparent;border-radius:4px;padding:3px 8px;cursor:pointer}
+.replay-table .current-sample {background:#233524}
+.replay-table button[aria-pressed=true] {color:var(--lime);border-color:currentColor}
