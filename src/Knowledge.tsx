@@ -14,7 +14,11 @@ export function Knowledge({index,select,launch}:{index:number;select:(i:number)=
         <div className="lesson-pair">{lesson.trials.map(trial=><div key={trial.label}>
           <h4>{trial.label}</h4><span>预期读数</span><strong>{trial.reading}</strong>
           <button className="action" aria-label={'载入实验：'+trial.label} onClick={()=>launch(trial)}>载入这组参数</button>
-        </div>)}</div></section>
+        </div>)}</div>
+        {lesson.checkpoints&&<table className="checkpoint-table"><caption>实验记录对照</caption>
+          <thead><tr><th scope="col">读数位置</th>{lesson.trials.map(t=><th scope="col" key={t.label}>{t.label}</th>)}</tr></thead>
+          <tbody>{lesson.checkpoints.map(([metric,a,b])=><tr key={metric}><th scope="row">{metric}</th><td>{a}</td><td>{b}</td></tr>)}</tbody>
+        </table>}</section>
       <h3>再改变一个条件</h3><p>{lesson.followup}</p>
       <details className="limits"><summary>结论的适用范围</summary><p>{lesson.limit}</p></details>
     </article></div>

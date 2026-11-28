@@ -14,5 +14,10 @@
 .lesson-pair h4 {margin:0;font-size:16px}.lesson-pair strong {font-size:15px}.lesson-pair button {justify-self:start;margin-top:4px}
 .lesson-prompt {border-left:3px solid var(--lime);background:#1d271e;margin-bottom:16px;padding:10px 16px}
 .lesson-prompt p {font-size:14px;margin:4px 0}.lesson-prompt button {padding:3px 0;color:var(--lime);text-decoration:underline;text-underline-offset:3px}
+.checkpoint-table {border-collapse:collapse;width:100%;margin-top:20px;font-size:14px}
+.checkpoint-table caption {text-align:left;font-weight:650;margin:0 0 8px}
+.checkpoint-table th,.checkpoint-table td {border-bottom:1px solid var(--edge);padding:9px 8px;text-align:left}
+.checkpoint-table thead {background:#202920}.checkpoint-table tbody th {color:var(--soft);font-weight:500}
+@media(min-width:1000px) and (min-height:690px){.topic-index{position:sticky;top:12px}}
 @media(max-width:750px){.knowledge{grid-template-columns:1fr}.topic-index button{padding:8px}.lesson-pair{grid-template-columns:1fr}}
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { lessons } from '../src/lessons.ts'
 import { simulate } from '../src/physics.ts'
 import { microstrip } from '../src/microstrip.ts'
-import { eyeDiagram } from '../src/channel.ts'
+import { amplitude, channelResponse, eyeDiagram } from '../src/channel.ts'
 import { networkImpedance, sweepPdn } from '../src/pdn.ts'
 
 function setups(topic, target) {
@@ -44,5 +44,41 @@ test('PDN lesson reads both networks at the same frequency and demonstrates ESR 
   assert.equal(v2.toFixed(1),'354.3')
   assert.ok(v1<targetMohm && v2>targetMohm)
   assert.equal(sweepPdn(c1,{...c2,esrMohm:60}).peak.mohm.toFixed(1),'88.8')
+})
+
+test('source termination predicts both far-end plateaus after the first and third flights', () => {
+  const [matched, low] = setups('source-termination','tdr').map(s=>s.line)
+  assert.deepEqual(low,{...matched,rs:25})
+  const readings = l => [8,22].map(t => simulate(l).voltage(t,'load').toFixed(3))
+  assert.deepEqual(readings(matched),['1.000','1.000'])
+  assert.deepEqual(readings(low),['1.333','0.889'])
+})
+
+test('width lesson transfers the actual stackup into TDR and predicts time, polarity and step', () => {
+  const readings = setups('width-echo','pcb').map(s=>{
+    const m=simulate({...s.line,...microstrip(s.stack)})
+    const before=m.voltage(2*m.delay-.01,'source'), after=m.voltage(2*m.delay+1,'source')
+    return [m.gl.toFixed(3),(2*m.delay).toFixed(2),((after-before)*1000).toFixed(1)]
+  })
+  assert.deepEqual(readings,[['-0.184','11.63','-88.7'],['0.231','12.32','109.2']])
+})
+
+test('lossless lesson accounts for reflected and delivered power at the displayed marker', () => {
+  const pairs=setups('lossless-s21','channel').map(s=>{
+    const m=channelResponse({...microstrip(s.stack),...s.settings}).at(s.settings.rate/2)
+    const reflected=amplitude(m.s11)**2, transmitted=amplitude(m.s21)**2
+    assert.ok(Math.abs(reflected+transmitted-1)<1e-10)
+    return [(100*reflected).toFixed(3),(10*Math.log10(transmitted)).toFixed(1)]
+  })
+  assert.deepEqual(pairs,[['42.461','-2.4'],['0.013','-0.0']])
+})
+
+test('damping lesson measures the same SRF and independently locates each network peak', () => {
+  const readings=setups('damping-tradeoff','pdn').map(({settings:s,cursorHz})=>{
+    assert.ok(s.parallel)
+    const peak=sweepPdn(s.c1,s.c2).peak
+    return [networkImpedance([s.c1,s.c2])(cursorHz).toFixed(1),peak.mohm.toFixed(1),(peak.hz/1e6).toFixed(2)]
+  })
+  assert.deepEqual(readings,[['8.0','354.3','15.39'],['51.3','88.8','15.19']])
 })
 

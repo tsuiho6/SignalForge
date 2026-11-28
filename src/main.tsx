@@ -33,6 +33,7 @@ function App(){
    const setup=selected.setup
    switch(setup.lab) {
      case 'tdr': setP(setup.line); break
+     case 'pcb': setStack(setup.stack); setP(setup.line); break
      case 'channel': setStack(setup.stack); setChannelSettings(setup.settings); break
      case 'pdn': setPdnSettings(setup.settings); break
    }
@@ -54,7 +55,7 @@ function App(){
  }
  return <><header><div className="nav-inner"><div className="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#b1f66e"/><path d="M5 22h6l4-13 5 19 4-14 2 6h5" stroke="#182411" strokeWidth="2.6" fill="none" strokeLinejoin="round"/></svg>SignalForge</div><nav>{[['tdr','传输线 TDR'],['pcb','PCB 阻抗'],['channel','S 参数与眼图'],['pdn','PDN 电源'],['guide','知识中心']].map(([id,label])=><button key={id} aria-pressed={lab===id} onClick={()=>{setTrial(null);window.location.hash=id}}>{label}</button>)}</nav><span className="local">● <em>本地计算</em></span></div></header>
  <main><div className="eyebrow"><i/> {lesson?'ENGINEERING KNOWLEDGE':pdn?'POWER INTEGRITY LAB':'SIGNAL INTEGRITY LAB'}</div><div className="hero"><div><h1>{pdn?'PDN 电源完整性实验台':channel?'S 参数与眼图实验台':pcb?'PCB 微带线阻抗实验台':lesson?'工程知识中心':'传输线与 TDR 实验台'}</h1><p>{pdn?'调整去耦支路，观察负载端阻抗与反谐振峰。':channel?'改变通道和端接，比较频域传输与接收端的采样余量。':pcb?'调整截面尺寸和基材，预测这条走线接入现有负载后的回波。':lesson?'从工程问题出发，比较两组只改变一个条件的实验。':'改变端接与传输条件，观察阶跃信号如何传播、反射与叠加。'}</p></div>{!lesson&&<span className="modeltag">◇ &nbsp; {pdn?'集中参数 RLC 模型':channel?'有损双端口模型':pcb?'准静态微带线模型':'无损传输线模型'}</span>}</div>
- {trial?.setup.lab===lab&&<section className="lesson-prompt"><strong>验证实验 · {trial.label}</strong><p>{lessons[topic].measure} 载入参数的预期读数为 {trial.reading}。</p><button onClick={()=>{window.location.hash='guide';window.scrollTo(0,0)}}>回到问题，比较另一组</button></section>}
+ {trial&&(trial.setup.lab===lab||(trial.setup.lab==='pcb'&&lab==='tdr'))&&<section className="lesson-prompt"><strong>验证实验 · {trial.label}</strong><p>{lessons[topic].measure} 载入参数的预期读数为 {trial.reading}。</p><button onClick={()=>{window.location.hash='guide';window.scrollTo(0,0)}}>回到问题，比较另一组</button></section>}
  {pdn?<PdnLab initialCursorHz={trial?.setup.lab==='pdn'?trial.setup.cursorHz:undefined} s={pdnSettings} change={setPdnSettings}/>:channel?<ChannelLab stack={stack} settings={channelSettings} change={setChannelSettings}/>:pcb?<Pcb stack={stack} change={setStack} line={p} apply={result=>{
    setP(previous=>({...previous,...result}))
    window.location.hash='tdr'
