@@ -1,15 +1,12 @@
 import { useMemo, useState } from 'react'
-import { baseSection, neckSection } from './blindTdr'
-import { neckResponse } from './neck'
-import { captureNs, noisyCapture, sampleNs } from './noisyTdr'
-import { crossingStats, firstRun, type Crossing } from './thresholdTdr'
+import { captureNs, sampleNs } from './noisyTdr'
+import { crossingStats, firstRun, thresholdCaptures, thresholdModel as model, type Crossing } from './thresholdTdr'
 
-const model=neckResponse(baseSection,neckSection,323,37,1)
 const ps=(ns:number)=>Math.round(ns*1000)
 const signed=(n:number)=>(n>0?'+':'')+n
 const time=(index:number)=>(index*sampleNs).toFixed(2)+' ns'
 
-function ThresholdPlot({samples,threshold,one,multi,zoom}:{samples:number[];threshold:number;one:Crossing|null;multi:Crossing|null;zoom:boolean}) {
+export function ThresholdPlot({samples,threshold,one,multi,zoom}:{samples:number[];threshold:number;one:Crossing|null;multi:Crossing|null;zoom:boolean}) {
   const center=multi?multi.confirm*sampleNs:model.first
   const lo=zoom?Math.min(captureNs-1,Math.max(0,center-.5)):0,hi=zoom?lo+1:captureNs
   const min=Math.min(-50,Math.floor(Math.min(...samples)*1000/25)*25)
@@ -35,7 +32,7 @@ function ThresholdPlot({samples,threshold,one,multi,zoom}:{samples:number[];thre
 export function ThresholdTdrCase(){
   const [threshold,setThreshold]=useState(24),[count,setCount]=useState(3)
   const [index,setIndex]=useState(0),[zoom,setZoom]=useState(false)
-  const captures=useMemo(()=>Array.from({length:64},(_,i)=>noisyCapture(model,12,Math.imul(i+1,0x9e3779b1))),[])
+  const captures=useMemo(thresholdCaptures,[])
   const rules=[{name:'首次越阈',n:1},{name:`连续 ${count} 点`,n:count}].map(rule=>{
     const picks=captures.map(samples=>firstRun(samples,threshold/1000,rule.n))
     return {...rule,pick:picks[index],stats:crossingStats(picks,model.first)}
@@ -69,5 +66,6 @@ export function ThresholdTdrCase(){
       <tbody>{rules.map(({name,stats})=><tr key={name}><th>{name}</th><td>{stats.early} / 64</td><td>{stats.after} / 64</td><td>{stats.miss} / 64</td><td>{stats.median===null?'—':ps(stats.median)+' ps'}</td></tr>)}</tbody></table></div>
     <details className="limits"><summary>怎样解释确认延迟？</summary><p>严格超过阈值才计数，回落到阈值或以下就重新计数。首个合格点是最终满足连续条件的那一串的开头，实时确认要等到最后一个点。确认点相对真实 A 的偏差还包含前沿爬升到阈值的时间，以及噪声打断连续段后重新等待的时间。若用确认时刻估位置，偏差为正常段波速 × 时间偏差 / 2。</p>
       <p>固定记录是按同工况重新生成的独立采样点高斯噪声模拟，采集窗为 8 ns。到达后确认只说明时序关系。有限样本中的零次误触发不能保证实测中没有误触发；带宽限制和相关噪声会改变连续越阈的机会。</p></details>
+    <p><a className="channel-link" href="#threshold-scan" onClick={()=>window.scrollTo(0,0)}>下一例：扫描这 64 条记录，找出确认最快的可行组合 →</a></p>
   </article>
 }

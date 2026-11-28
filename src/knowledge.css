@@ -60,3 +60,10 @@
 .threshold-wave {width:100%;display:block;background:#111813;border-radius:6px}
 .threshold-wave text {fill:#bfcabd;font:14px var(--mono),sans-serif}
 .threshold-key span:first-child {color:#e9c770}.threshold-key span:nth-child(3) {color:#ffab74}.threshold-key span:last-child {color:#76dbe0}
+.scan-summary,.scan-key {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.scan-summary {justify-content:space-between}.scan-summary strong {color:var(--lime)}
+.scan-map {width:100%;display:block;background:#111813;border-radius:6px}
+.scan-map text {font:14px var(--mono),sans-serif;fill:#cfdbcc}.scan-map rect {cursor:pointer}
+.scan-key {margin:10px 0;color:var(--soft);font-size:13px}
+.scan-key i {display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}
+.scan-wave {scroll-margin-top:16px}

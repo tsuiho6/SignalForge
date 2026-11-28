@@ -1,4 +1,11 @@
-import { sampleNs } from './noisyTdr.ts'
+import { noisyCapture, sampleNs } from './noisyTdr.ts'
+import { baseSection, neckSection } from './blindTdr.ts'
+import { neckResponse } from './neck.ts'
+
+export const thresholdModel=neckResponse(baseSection,neckSection,323,37,1)
+export function thresholdCaptures() {
+  return Array.from({length:64},(_,i)=>noisyCapture(thresholdModel,12,Math.imul(i+1,0x9e3779b1)))
+}
 
 export type Crossing = {start:number; confirm:number}
 
