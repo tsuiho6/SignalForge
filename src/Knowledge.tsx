@@ -1,13 +1,15 @@
 import { lessons, type Trial } from './lessons'
+import { DiagnosticCase } from './DiagnosticCase'
 import './knowledge.css'
 
-export function Knowledge({index,select,launch}:{index:number;select:(i:number)=>void;launch:(trial:Trial)=>void}) {
+export function Knowledge({index,select,launch,diagnostic}:{index:number;select:(i:number)=>void;launch:(trial:Trial)=>void;diagnostic:boolean}) {
   const lesson=lessons[index]
   return <div className="knowledge">
     <aside className="panel topic-index" aria-label="工程问题"><h2>选择问题</h2>
-      {lessons.map((item,i)=><button key={item.id} aria-pressed={index===i} onClick={()=>select(i)}>
+      <a className="case-entry" href="#neck-case" aria-current={diagnostic?'page':undefined}>工程诊断 · 审查一段局部颈缩</a>
+      {lessons.map((item,i)=><button key={item.id} aria-pressed={!diagnostic&&index===i} onClick={()=>{select(i);window.location.hash='guide'}}>
         <small>{item.domain}</small>{item.question}</button>)}</aside>
-    <article className="panel lesson-reader" aria-labelledby="lesson-title">
+    {diagnostic?<DiagnosticCase/>:<article className="panel lesson-reader" aria-labelledby="lesson-title">
       <small>{lesson.domain}</small><h2 id="lesson-title">{lesson.question}</h2>
       {lesson.explanation.map(p=><p key={p}>{p}</p>)}<div className="lesson-equation">{lesson.equation}</div>
       <section className="lesson-experiment"><h3>用实验验证</h3><p>{lesson.conditions}</p><p>{lesson.measure}</p>
@@ -22,6 +24,6 @@ export function Knowledge({index,select,launch}:{index:number;select:(i:number)=
       <h3>再改变一个条件</h3><p>{lesson.followup}</p>
       {lesson.id==='width-echo'&&<p><a className="channel-link" href="#neck">继续实验：把整段换宽改成局部颈缩，测量两个界面的回波</a></p>}
       <details className="limits"><summary>结论的适用范围</summary><p>{lesson.limit}</p></details>
-    </article></div>
+    </article>}</div>
 }
 

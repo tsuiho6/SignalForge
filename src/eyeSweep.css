@@ -56,5 +56,17 @@
 .flip-results table {border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
 .flip-results th,.flip-results td {border-bottom:1px solid var(--edge);text-align:left;padding:6px 5px}
 .flip-results td {font-family:var(--mono),"Microsoft YaHei",sans-serif}
+.flip-components {margin-top:18px;padding-top:14px;border-top:1px solid var(--edge)}
+.path-traces {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--edge);border-radius:6px;overflow:hidden;margin:12px 0;background:#111713}
+.path-traces figure {min-width:0;margin:0}
+.path-traces figure+figure {border-left:1px solid var(--edge)}
+.path-traces figcaption {padding:10px 12px 2px;font-size:14px;font-weight:600}
+.flip-unit,.path-traces .chart-axes text {fill:var(--soft);font:18px var(--mono)}
+.flip-components table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.flip-components th,.flip-components td {text-align:right;padding:6px 9px;border-bottom:1px solid var(--edge);font-size:14px}
+.flip-components th:first-child {text-align:left}
+.flip-components td {font-family:var(--mono)}
+.flip-components tbody tr:nth-last-child(2) {background:#202a20;color:var(--lime)}
+@media(max-width:800px){.path-traces{grid-template-columns:1fr}.path-traces figure+figure{border-left:0;border-top:1px solid var(--edge)}.flip-components table{display:block;overflow-x:auto}}
 @media(max-width:800px){.flip-results{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:800px){.sweep-main,.sweep-eyes{grid-template-columns:1fr}.sweep-eyes figure+figure{border-top:1px solid var(--edge);border-left:0}}

@@ -73,25 +73,28 @@ export function patternIndex(index:number) {
   return ((index % bits.length) + bits.length) % bits.length
 }
 export function patternBit(index:number) { return bits[patternIndex(index)] }
-const count = bits.length * samplesPerUI
-function encodeWord(word:number[]) {
-  const txRe=Float64Array.from({length:count},(_,i)=>word[Math.floor(i/samplesPerUI)])
+export type EyeResolution = 32 | 64 | 128
+function encodeWord(word:number[], resolution:EyeResolution) {
+  const count=word.length*resolution
+  const txRe=Float64Array.from({length:count},(_,i)=>word[Math.floor(i/resolution)])
   const txIm=new Float64Array(count)
   transform(txRe,txIm)
   return {word,txRe,txIm}
 }
-const originalWord=encodeWord(bits)
+const originalWord=encodeWord(bits,samplesPerUI)
 
 export function eyeDiagram(c: Channel, rate: number) {
   return eyeFromResponse(channelResponse(c), rate, 0.5 * Math.sqrt(c.load / txOhms))
 }
 
 // Vload / Vopen = S21 × ½√(Rload/Rsource) for real matched ports.
-export function eyeFromResponse(model: ReturnType<typeof channelResponse>, rate: number, voltageScale: number, flippedBit?:number) {
+export function eyeFromResponse(model: ReturnType<typeof channelResponse>, rate: number, voltageScale: number, flippedBit?:number, resolution:EyeResolution=samplesPerUI) {
   if (!Number.isFinite(rate) || rate <= 0) throw new RangeError('Invalid NRZ rate')
   if (flippedBit!==undefined && (!Number.isInteger(flippedBit) || flippedBit<0 || flippedBit>=bits.length))
     throw new RangeError('Invalid bit in periodic word')
-  const {word,txRe,txIm}=flippedBit===undefined?originalWord:encodeWord(bits.map((b,i)=>i===flippedBit?1-b:b))
+  const {word,txRe,txIm}=flippedBit===undefined && resolution===samplesPerUI ? originalWord :
+    encodeWord(flippedBit===undefined?bits:bits.map((b,i)=>i===flippedBit?1-b:b),resolution)
+  const count=txRe.length
   const re = new Float64Array(count), im = new Float64Array(count)
   for (let k = 0; k <= count / 2; k++) {
     const freq = k * rate / bits.length
@@ -108,11 +111,11 @@ export function eyeFromResponse(model: ReturnType<typeof channelResponse>, rate:
   transform(re, im, true)
   let minOne = Infinity, maxZero = -Infinity, minOneTrace=0, maxZeroTrace=0
   const traces = word.map((bit,b)=>{
-    const middle = re[b*samplesPerUI + samplesPerUI/2]
+    const middle = re[b*resolution + resolution/2]
     if (bit===1 && middle<minOne) {minOne=middle; minOneTrace=b}
     if (bit===0 && middle>maxZero) {maxZero=middle; maxZeroTrace=b}
-    return Array.from({length:2*samplesPerUI+1},(_,i)=>
-      re[(count+b*samplesPerUI+i-samplesPerUI/2)%count])
+    return Array.from({length:2*resolution+1},(_,i)=>
+      re[(count+b*resolution+i-resolution/2)%count])
   })
   return { traces, opening: Math.max(0,minOne-maxZero), minOne, maxZero, minOneTrace, maxZeroTrace }
 }
