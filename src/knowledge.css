@@ -52,3 +52,11 @@
 .noise-row {border-top:1px solid var(--edge);font-variant-numeric:tabular-nums}
 .noise-axis {color:var(--soft)}.noise-distribution svg {display:block;width:100%}
 .noise-axis text {fill:var(--soft);font:17px var(--mono)}
+.threshold-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px}
+.threshold-toolbar,.threshold-key {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+.threshold-toolbar {margin:6px 0 10px}
+.threshold-toolbar select {padding:4px 8px;background:#1b261b;color:inherit;border:1px solid var(--edge);border-radius:4px}
+.threshold-toolbar input {accent-color:var(--lime)}
+.threshold-wave {width:100%;display:block;background:#111813;border-radius:6px}
+.threshold-wave text {fill:#bfcabd;font:14px var(--mono),sans-serif}
+.threshold-key span:first-child {color:#e9c770}.threshold-key span:nth-child(3) {color:#ffab74}.threshold-key span:last-child {color:#76dbe0}

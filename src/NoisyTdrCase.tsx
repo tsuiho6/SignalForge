@@ -81,7 +81,8 @@ export function NoisyTdrCase() {
       <p>两个前沿各有 {repeats} 次记录。可在同一缺陷上增加另一组，例如用 0 mV 作为无噪声对照。揭晓前保留全部读数。</p>
       <div className="case-options"><button className="action" onClick={()=>setPhase('revealed')}>揭晓真值与误差分布</button>
         <button className="action" onClick={()=>setPhase('measure')}>同一缺陷再测一组</button></div>
-    </>:<><ErrorResults records={records} truth={truth}/><button className="action" onClick={freshBlind}>换一个未知缺陷重新盲测</button></>}
+    </>:<><ErrorResults records={records} truth={truth}/><button className="action" onClick={freshBlind}>换一个未知缺陷重新盲测</button>
+      <p><a className="channel-link" href="#threshold-tdr" onClick={()=>window.scrollTo(0,0)}>下一例：在 12 mV、1 ns 下比较两种越阈判法 →</a></p></>}
     <details className="limits"><summary>采样、噪声与判断边界</summary><p>无损、两端匹配，1 V 线性阶跃，沿用两段截面的传播速度。每 0.02 ns 采样一次，在源端反射电压上叠加独立零均值高斯噪声，滑块设置其理论标准差。0 mV 提供无噪声基线。模型忽略带宽限制、相关噪声与触发抖动。每点代表一次人工读数，小样本用来观察重复性，不能确定通用的噪声门限。</p></details>
   </article>
 }

@@ -25,7 +25,7 @@ function Topology({p}:{p:Line}) {
 }
 function currentLab() {
  const hash = window.location.hash.slice(1).split('?')[0]
- return hash === 'pcb' || hash === 'guide' || hash === 'neck-case' || hash === 'blind-tdr' || hash === 'noisy-tdr' || hash === 'channel' || hash === 'pdn' || hash === 'neck' || hash === 'neck-channel' || hash === 'neck-sweep' ? hash : 'tdr'
+ return hash === 'pcb' || hash === 'guide' || hash === 'neck-case' || hash === 'blind-tdr' || hash === 'noisy-tdr' || hash === 'threshold-tdr' || hash === 'channel' || hash === 'pdn' || hash === 'neck' || hash === 'neck-channel' || hash === 'neck-sweep' ? hash : 'tdr'
 }
 function App(){
  const [p,setP]=useState<Line>(initial), [lab,setLab]=useState(currentLab)
@@ -56,7 +56,7 @@ function App(){
   window.addEventListener('hashchange',navigate)
   return ()=>window.removeEventListener('hashchange',navigate)
  },[])
- const lesson=lab==='guide'||lab==='neck-case'||lab==='blind-tdr'||lab==='noisy-tdr', pcb=lab==='pcb', channel=lab==='channel', pdn=lab==='pdn', neck=lab==='neck', neckChannel=lab==='neck-channel', sweep=lab==='neck-sweep'
+ const lesson=lab==='guide'||lab==='neck-case'||lab==='blind-tdr'||lab==='noisy-tdr'||lab==='threshold-tdr', pcb=lab==='pcb', channel=lab==='channel', pdn=lab==='pdn', neck=lab==='neck', neckChannel=lab==='neck-channel', sweep=lab==='neck-sweep'
  const flipPreset=sweep && new URLSearchParams(window.location.hash.split('?')[1]).get('trial')==='flip'
  const presets=[['失配负载',15,100],['完全匹配',p.z0,p.z0],['开路',p.z0,Infinity],['短路',p.z0,0]] as const
  const m=simulate(p)
@@ -64,7 +64,7 @@ function App(){
   return <label className="control" key={key}><span>{label}</span><output>{Number(p[key].toFixed(key==='er'?3:2))} <small>{unit}</small></output><input aria-label={label} type="range" min={min} max={max} step={step} value={p[key]} onChange={e=>setP({...p,[key]:+e.target.value})}/></label>
  }
  return <><header><div className="nav-inner"><div className="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#b1f66e"/><path d="M5 22h6l4-13 5 19 4-14 2 6h5" stroke="#182411" strokeWidth="2.6" fill="none" strokeLinejoin="round"/></svg>SignalForge</div><nav>{[['tdr','传输线 TDR'],['pcb','PCB 阻抗'],['channel','S 参数与眼图'],['pdn','PDN 电源'],['guide','知识中心']].map(([id,label])=><button key={id} aria-pressed={lab===id||(lesson&&id==='guide')||(neck&&id==='tdr')||((neckChannel||sweep)&&id==='channel')} onClick={()=>{setTrial(null);window.location.hash=id}}>{label}</button>)}</nav><span className="local">● <em>本地计算</em></span></div></header>
- <main><div className="eyebrow"><i/> {lesson?'ENGINEERING KNOWLEDGE':pdn?'POWER INTEGRITY LAB':'SIGNAL INTEGRITY LAB'}</div><div className="hero"><div><h1>{sweep?'数据速率与中心眼高':neckChannel?'局部颈缩的 S 参数与眼图':neck?'局部颈缩 TDR 实验台':pdn?'PDN 电源完整性实验台':channel?'S 参数与眼图实验台':pcb?'PCB 微带线阻抗实验台':lesson?'工程知识中心':'传输线与 TDR 实验台'}</h1><p>{sweep?'点选扫描曲线，对照两种颈缩长度与均匀线在同一速率下的眼图。':neckChannel?'改变颈缩长度，跟踪两个界面的干涉频率，比较同一串数据经过两条走线后的眼高。':neck?'移动局部高阻抗段，用两个界面的反射前沿定位缺陷。':pdn?'调整去耦支路，观察负载端阻抗与反谐振峰。':channel?'改变通道和端接，比较频域传输与接收端的采样余量。':pcb?'调整截面尺寸和基材，预测这条走线接入现有负载后的回波。':lab==='noisy-tdr'?'用重复测量判断噪声对起点与长度估算的影响。':lab==='blind-tdr'?'在同一段未知走线上复测，比较上升时间对定位的影响。':lab==='neck-case'?'先作预测，再用波形、比特时序和采样精度核对工程判断。':lesson?'从工程问题出发，比较两组只改变一个条件的实验。':'改变端接与传输条件，观察阶跃信号如何传播、反射与叠加。'}</p></div>{!lesson&&<span className="modeltag">◇ &nbsp; {(neckChannel||sweep)?'无损三段传输线模型':pdn?'集中参数 RLC 模型':channel?'有损双端口模型':pcb?'准静态微带线模型':'无损传输线模型'}</span>}</div>
+ <main><div className="eyebrow"><i/> {lesson?'ENGINEERING KNOWLEDGE':pdn?'POWER INTEGRITY LAB':'SIGNAL INTEGRITY LAB'}</div><div className="hero"><div><h1>{sweep?'数据速率与中心眼高':neckChannel?'局部颈缩的 S 参数与眼图':neck?'局部颈缩 TDR 实验台':pdn?'PDN 电源完整性实验台':channel?'S 参数与眼图实验台':pcb?'PCB 微带线阻抗实验台':lesson?'工程知识中心':'传输线与 TDR 实验台'}</h1><p>{sweep?'点选扫描曲线，对照两种颈缩长度与均匀线在同一速率下的眼图。':neckChannel?'改变颈缩长度，跟踪两个界面的干涉频率，比较同一串数据经过两条走线后的眼高。':neck?'移动局部高阻抗段，用两个界面的反射前沿定位缺陷。':pdn?'调整去耦支路，观察负载端阻抗与反谐振峰。':channel?'改变通道和端接，比较频域传输与接收端的采样余量。':pcb?'调整截面尺寸和基材，预测这条走线接入现有负载后的回波。':lab==='threshold-tdr'?'用同一批带噪波形比较提前误触发与确认延迟。':lab==='noisy-tdr'?'用重复测量判断噪声对起点与长度估算的影响。':lab==='blind-tdr'?'在同一段未知走线上复测，比较上升时间对定位的影响。':lab==='neck-case'?'先作预测，再用波形、比特时序和采样精度核对工程判断。':lesson?'从工程问题出发，比较两组只改变一个条件的实验。':'改变端接与传输条件，观察阶跃信号如何传播、反射与叠加。'}</p></div>{!lesson&&<span className="modeltag">◇ &nbsp; {(neckChannel||sweep)?'无损三段传输线模型':pdn?'集中参数 RLC 模型':channel?'有损双端口模型':pcb?'准静态微带线模型':'无损传输线模型'}</span>}</div>
  {(lab==='tdr'||neck)&&<div className="neck-tabs"><a href="#tdr" aria-current={neck?undefined:'page'}>均匀传输线</a><a href="#neck" aria-current={neck?'page':undefined}>局部颈缩与缺陷定位</a></div>}
  {(channel||neckChannel||sweep)&&<div className="neck-tabs"><a href="#channel" aria-current={channel?'page':undefined}>均匀通道</a><a href={neckChannelLink(neckSettings)} aria-current={neckChannel?'page':undefined}>局部颈缩对照</a><a href={neckChannelLink(neckSettings,'neck-sweep')} aria-current={sweep?'page':undefined}>速率扫描与眼高</a></div>}
  {trial&&(trial.setup.lab===lab||(trial.setup.lab==='pcb'&&lab==='tdr'))&&<section className="lesson-prompt"><strong>验证实验 · {trial.label}</strong><p>{lessons[topic].measure} 载入参数的预期读数为 {trial.reading}。</p><button onClick={()=>{window.location.hash='guide';window.scrollTo(0,0)}}>回到问题，比较另一组</button></section>}

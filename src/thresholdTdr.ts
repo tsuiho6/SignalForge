@@ -1,0 +1,28 @@
+import { sampleNs } from './noisyTdr.ts'
+
+export type Crossing = {start:number; confirm:number}
+
+/** Indices of the first uninterrupted run strictly above the voltage threshold. */
+export function firstRun(samples:readonly number[],thresholdV:number,count:number):Crossing|null {
+  if(!Number.isInteger(count)||count<1||!Number.isFinite(thresholdV))throw new RangeError('Invalid threshold rule')
+  let run=0
+  for(let i=0;i<samples.length;i++){
+    run=samples[i]>thresholdV?run+1:0
+    if(run===count)return {start:i-count+1,confirm:i}
+  }
+  return null
+}
+
+export function crossingStats(picks:readonly (Crossing|null)[],arrivalNs:number) {
+  let early=0,miss=0
+  const delays:number[]=[]
+  for(const pick of picks){
+    if(!pick){miss++;continue}
+    const delay=pick.confirm*sampleNs-arrivalNs
+    if(delay<0)early++
+    else delays.push(delay)
+  }
+  delays.sort((a,b)=>a-b)
+  const n=delays.length
+  return {early,miss,after:n,median:n?(delays[(n-1)>>1]+delays[n>>1])/2:null}
+}

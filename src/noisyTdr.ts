@@ -4,7 +4,7 @@ import type { neckResponse } from './neck.ts'
 export const repeats=3
 export const rises=[fastRise,1] as const
 export const captureNs=8
-const sampleNs=.02
+export const sampleNs=.02
 
 // A seeded normal deviate at each sample. Cursor movements never resample a capture.
 export function noisyCapture(model:ReturnType<typeof neckResponse>,rmsMv:number,seed:number) {
