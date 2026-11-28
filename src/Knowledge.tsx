@@ -20,6 +20,7 @@ export function Knowledge({index,select,launch}:{index:number;select:(i:number)=
           <tbody>{lesson.checkpoints.map(([metric,a,b])=><tr key={metric}><th scope="row">{metric}</th><td>{a}</td><td>{b}</td></tr>)}</tbody>
         </table>}</section>
       <h3>再改变一个条件</h3><p>{lesson.followup}</p>
+      {lesson.id==='width-echo'&&<p><a className="channel-link" href="#neck">继续实验：把整段换宽改成局部颈缩，测量两个界面的回波</a></p>}
       <details className="limits"><summary>结论的适用范围</summary><p>{lesson.limit}</p></details>
     </article></div>
 }
