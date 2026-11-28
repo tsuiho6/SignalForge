@@ -1,17 +1,19 @@
 import { lessons, type Trial } from './lessons'
 import { DiagnosticCase } from './DiagnosticCase'
 import { BlindTdrCase } from './BlindTdrCase'
+import { NoisyTdrCase } from './NoisyTdrCase'
 import './knowledge.css'
 
-export function Knowledge({index,select,launch,page}:{index:number;select:(i:number)=>void;launch:(trial:Trial)=>void;page:'guide'|'neck-case'|'blind-tdr'}) {
+export function Knowledge({index,select,launch,page}:{index:number;select:(i:number)=>void;launch:(trial:Trial)=>void;page:'guide'|'neck-case'|'blind-tdr'|'noisy-tdr'}) {
   const lesson=lessons[index]
   return <div className="knowledge">
     <aside className="panel topic-index" aria-label="工程问题"><h2>选择问题</h2>
       <a className="case-entry" href="#neck-case" aria-current={page==='neck-case'?'page':undefined}>工程诊断 · 审查一段局部颈缩</a>
       <a className="case-entry" href="#blind-tdr" aria-current={page==='blind-tdr'?'page':undefined}>工程诊断 · 双游标盲测颈缩</a>
+      <a className="case-entry" href="#noisy-tdr" aria-current={page==='noisy-tdr'?'page':undefined}>工程诊断 · 噪声下的定位重复性</a>
       {lessons.map((item,i)=><button key={item.id} aria-pressed={page==='guide'&&index===i} onClick={()=>{select(i);window.location.hash='guide'}}>
         <small>{item.domain}</small>{item.question}</button>)}</aside>
-    {page==='blind-tdr'?<BlindTdrCase/>:page==='neck-case'?<DiagnosticCase/>:<article className="panel lesson-reader" aria-labelledby="lesson-title">
+    {page==='noisy-tdr'?<NoisyTdrCase/>:page==='blind-tdr'?<BlindTdrCase/>:page==='neck-case'?<DiagnosticCase/>:<article className="panel lesson-reader" aria-labelledby="lesson-title">
       <small>{lesson.domain}</small><h2 id="lesson-title">{lesson.question}</h2>
       {lesson.explanation.map(p=><p key={p}>{p}</p>)}<div className="lesson-equation">{lesson.equation}</div>
       <section className="lesson-experiment"><h3>用实验验证</h3><p>{lesson.conditions}</p><p>{lesson.measure}</p>
