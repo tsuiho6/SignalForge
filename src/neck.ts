@@ -6,14 +6,14 @@ export const neckControls=[
   ['width','局部线宽','mm',.10,.40,.01],['rise','上升时间（0–100%）','ns',.05,1,.05]
 ] as const
 
-export function neckChannelLink(settings:typeof neckDefaults) {
+export function neckChannelLink(settings:typeof neckDefaults, lab:'neck-channel'|'neck-sweep'='neck-channel') {
   const query=new URLSearchParams()
   for(const [key] of neckControls) query.set(key,String(settings[key]))
-  return '#neck-channel?'+query
+  return '#'+lab+'?'+query
 }
 
 export function readNeckLink(hash:string) {
-  if(!hash.startsWith('#neck-channel?')) return null
+  if(!hash.startsWith('#neck-channel?')&&!hash.startsWith('#neck-sweep?')) return null
   const query=new URLSearchParams(hash.slice(hash.indexOf('?')+1))
   const settings={...neckDefaults}
   for(const [key,,,min,max,step] of neckControls) {

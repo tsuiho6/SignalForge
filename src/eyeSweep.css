@@ -1,0 +1,26 @@
+.sweep-lab {display:grid;gap:16px}
+.sweep-main {display:grid;grid-template-columns:minmax(0,2.65fr) minmax(260px,1fr);gap:18px;align-items:start}
+.sweep-legend,.sweep-select,.sweep-eyes figcaption {display:flex;align-items:center;gap:16px;padding:12px 18px}
+.sweep-legend {background:#111713;flex-wrap:wrap;font-size:14px;gap:24px}
+.sweep-legend i {display:inline-block;width:21px;border-top-width:2px;margin:0 7px 4px 0}
+.sweep-chart {cursor:crosshair}
+.sweep-chart text {fill:#b9c4ba;font:12px var(--mono),"Microsoft YaHei",sans-serif}
+.sweep-grid path {stroke:#334035;fill:none}
+.sweep-select {font-size:14px;border-top:1px solid var(--edge)}
+.sweep-select input {flex:1;min-width:50px}
+.sweep-select output {width:78px;text-align:right;color:var(--lime);font:15px var(--mono)}
+.sweep-result {padding:16px 20px;display:grid;gap:9px}
+.sweep-result strong {color:var(--lime);font:32px var(--mono)}
+.sweep-result strong small {font-size:16px}
+.sweep-result small,.sweep-result p {color:var(--soft)}
+.sweep-result p {font-size:14px;line-height:1.65}
+.sweep-result .action {justify-self:start}
+.sweep-lab .port-note a {font-size:14px;color:var(--lime)}
+.sweep-eyes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.sweep-eyes figure {margin:0;min-width:0;background:#111713}
+.sweep-eyes figure+figure {border-left:1px solid var(--edge)}
+.sweep-eyes figcaption {justify-content:space-between;font-size:14px}
+.sweep-eyes figcaption b {font:16px var(--mono)}
+.sweep-eyes .eye-trace {stroke:currentColor}
+.sweep-eyes .chart-axes text {font-size:17px}
+@media(max-width:800px){.sweep-main,.sweep-eyes{grid-template-columns:1fr}.sweep-eyes figure+figure{border-top:1px solid var(--edge);border-left:0}}
