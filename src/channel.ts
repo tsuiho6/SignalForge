@@ -74,17 +74,24 @@ export function patternIndex(index:number) {
 }
 export function patternBit(index:number) { return bits[patternIndex(index)] }
 const count = bits.length * samplesPerUI
-const txRe = Float64Array.from({length:count}, (_,i)=>bits[Math.floor(i/samplesPerUI)])
-const txIm = new Float64Array(count)
-transform(txRe, txIm)
+function encodeWord(word:number[]) {
+  const txRe=Float64Array.from({length:count},(_,i)=>word[Math.floor(i/samplesPerUI)])
+  const txIm=new Float64Array(count)
+  transform(txRe,txIm)
+  return {word,txRe,txIm}
+}
+const originalWord=encodeWord(bits)
 
 export function eyeDiagram(c: Channel, rate: number) {
   return eyeFromResponse(channelResponse(c), rate, 0.5 * Math.sqrt(c.load / txOhms))
 }
 
 // Vload / Vopen = S21 × ½√(Rload/Rsource) for real matched ports.
-export function eyeFromResponse(model: ReturnType<typeof channelResponse>, rate: number, voltageScale: number) {
+export function eyeFromResponse(model: ReturnType<typeof channelResponse>, rate: number, voltageScale: number, flippedBit?:number) {
   if (!Number.isFinite(rate) || rate <= 0) throw new RangeError('Invalid NRZ rate')
+  if (flippedBit!==undefined && (!Number.isInteger(flippedBit) || flippedBit<0 || flippedBit>=bits.length))
+    throw new RangeError('Invalid bit in periodic word')
+  const {word,txRe,txIm}=flippedBit===undefined?originalWord:encodeWord(bits.map((b,i)=>i===flippedBit?1-b:b))
   const re = new Float64Array(count), im = new Float64Array(count)
   for (let k = 0; k <= count / 2; k++) {
     const freq = k * rate / bits.length
@@ -100,7 +107,7 @@ export function eyeFromResponse(model: ReturnType<typeof channelResponse>, rate:
   im[count/2] = 0
   transform(re, im, true)
   let minOne = Infinity, maxZero = -Infinity, minOneTrace=0, maxZeroTrace=0
-  const traces = bits.map((bit,b)=>{
+  const traces = word.map((bit,b)=>{
     const middle = re[b*samplesPerUI + samplesPerUI/2]
     if (bit===1 && middle<minOne) {minOne=middle; minOneTrace=b}
     if (bit===0 && middle>maxZero) {maxZero=middle; maxZeroTrace=b}

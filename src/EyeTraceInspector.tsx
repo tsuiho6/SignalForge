@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { patternBit, patternIndex, samplesPerUI, type eyeFromResponse } from './channel'
 import { railLabels, type EyeRail } from './ChannelPlots'
 import { echoCopies } from './eyeEcho'
+import { BitFlipTrial } from './BitFlipTrial'
 import { sweepCases } from './eyeSweep'
 import type { neckChannel } from './neckChannel'
 
@@ -26,7 +27,7 @@ export function EyeTraceInspector({eyes,models,rate,peak,selectRate,line,rail}:{
       <div className="switch" aria-label="对比速率">{[...new Set([peak,4])].map(r=><button key={r}
         aria-pressed={rate===r} onClick={()=>selectRate(r)}>{r} Gb/s</button>)}</div></div>
     <div className="trace-context"><h3>{sweepCases[line].label} · {railLabels[rail]}</h3>
-      <p>周期码型第 <b>#{bit}</b> 位，中心采样 <b>{mV(eye[rail])} mV</b>。下方按发送顺序排列，编号 0–127 循环；边框标出当前位，100 / 200 标出在该中心时刻贡献首个回波的历史位。</p>
+      <p>原码型第 <b>#{bit}</b> 位，中心采样 <b>{mV(eye[rail])} mV</b>。下方按发送顺序排列，编号 0–127 循环；边框标出当前位，100 / 200 标出在该中心时刻贡献首个回波的历史位。</p>
       <div className="bit-history" aria-label="所选轨迹的发送比特序列">{offsets.map(offset=>{
         const tags=hasEcho?copies.flatMap((c,i)=>c.timing.bitOffset===offset?[sweepCases[i].length]:[]):[]
         return <div key={offset} className={offset===0?'bit-now':tags.length?'bit-echo':''}>
@@ -34,6 +35,9 @@ export function EyeTraceInspector({eyes,models,rate,peak,selectRate,line,rail}:{
         </div>
       })}</div>
     </div>
+    {hasEcho && line<2 && <BitFlipTrial key={line+'-'+rail}
+      eye={eye} model={models[line]} length={sweepCases[line].length} rate={rate} bit={bit}
+      offset={copies[line].timing.bitOffset} rail={rail} selectRate={selectRate}/>}
     {hasEcho?<><div className="trace-context"><h3>第一道接收端回波落在哪个采样点？</h3>
       <p>以直达副本的比特起点为第 0 点，每 UI 取 32 点，中心在第 16 点。左侧读出同一比特边界经过一次内部往返后的到达位置，右侧从当前中心反查它叠加的是哪一位。</p></div>
       <svg className="echo-ruler" viewBox="0 0 640 87" role="img" aria-label="两条颈缩首个回波的位内到达相位与中心采样点">

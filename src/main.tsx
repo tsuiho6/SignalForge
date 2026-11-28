@@ -57,6 +57,7 @@ function App(){
   return ()=>window.removeEventListener('hashchange',navigate)
  },[])
  const lesson=lab==='guide', pcb=lab==='pcb', channel=lab==='channel', pdn=lab==='pdn', neck=lab==='neck', neckChannel=lab==='neck-channel', sweep=lab==='neck-sweep'
+ const flipPreset=sweep && new URLSearchParams(window.location.hash.split('?')[1]).get('trial')==='flip'
  const presets=[['失配负载',15,100],['完全匹配',p.z0,p.z0],['开路',p.z0,Infinity],['短路',p.z0,0]] as const
  const m=simulate(p)
  function control(key:keyof Line,label:string,unit:string,min:number,max:number,step:number){
@@ -67,7 +68,7 @@ function App(){
  {(lab==='tdr'||neck)&&<div className="neck-tabs"><a href="#tdr" aria-current={neck?undefined:'page'}>均匀传输线</a><a href="#neck" aria-current={neck?'page':undefined}>局部颈缩与缺陷定位</a></div>}
  {(channel||neckChannel||sweep)&&<div className="neck-tabs"><a href="#channel" aria-current={channel?'page':undefined}>均匀通道</a><a href={neckChannelLink(neckSettings)} aria-current={neckChannel?'page':undefined}>局部颈缩对照</a><a href={neckChannelLink(neckSettings,'neck-sweep')} aria-current={sweep?'page':undefined}>速率扫描与眼高</a></div>}
  {trial&&(trial.setup.lab===lab||(trial.setup.lab==='pcb'&&lab==='tdr'))&&<section className="lesson-prompt"><strong>验证实验 · {trial.label}</strong><p>{lessons[topic].measure} 载入参数的预期读数为 {trial.reading}。</p><button onClick={()=>{window.location.hash='guide';window.scrollTo(0,0)}}>回到问题，比较另一组</button></section>}
- {sweep?<EyeSweepLab settings={neckSettings}/>:neckChannel?<NeckChannelLab settings={neckSettings} change={setNeckSettings}/>:neck?<NeckLab settings={neckSettings} change={setNeckSettings}/>:pdn?<PdnLab initialCursorHz={trial?.setup.lab==='pdn'?trial.setup.cursorHz:undefined} s={pdnSettings} change={setPdnSettings}/>:channel?<ChannelLab stack={stack} settings={channelSettings} change={setChannelSettings}/>:pcb?<Pcb stack={stack} change={setStack} line={p} apply={result=>{
+ {sweep?<EyeSweepLab key={String(flipPreset)} settings={neckSettings} flipPreset={flipPreset}/>:neckChannel?<NeckChannelLab settings={neckSettings} change={setNeckSettings}/>:neck?<NeckLab settings={neckSettings} change={setNeckSettings}/>:pdn?<PdnLab initialCursorHz={trial?.setup.lab==='pdn'?trial.setup.cursorHz:undefined} s={pdnSettings} change={setPdnSettings}/>:channel?<ChannelLab stack={stack} settings={channelSettings} change={setChannelSettings}/>:pcb?<Pcb stack={stack} change={setStack} line={p} apply={result=>{
    setP(previous=>({...previous,...result}))
    window.location.hash='tdr'
   }}/>:lesson?<Knowledge index={topic} select={i=>{setTopic(i);setTrial(null)}} launch={launch}/>:

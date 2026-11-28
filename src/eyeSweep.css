@@ -42,4 +42,19 @@
 .echo-scroll thead th {color:var(--soft);font-size:13px;font-weight:500}
 .channel .echo-ruler {width:min(100%,850px);margin:0 auto 10px}
 .echo-ruler text {fill:var(--soft);font:12px var(--mono),"Microsoft YaHei",sans-serif}
+.bit-flip {margin:4px 20px 16px;padding:16px;border:1px solid var(--edge);border-radius:8px;background:#141b16}
+.flip-title,.flip-actions,.flip-results figcaption {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.flip-title,.flip-results figcaption {justify-content:space-between}
+.bit-flip h3 {margin:0;font-size:16px}
+.bit-flip small,.flip-delta span {color:var(--soft);font-size:13px}
+.flip-actions {margin:12px 0}
+.flip-results {display:grid;grid-template-columns:minmax(280px,1fr) minmax(270px,1fr);gap:20px;align-items:center;border-top:1px solid var(--edge);padding-top:14px}
+.flip-delta {display:flex;gap:12px;align-items:baseline}
+.flip-delta strong {font:23px var(--mono);color:var(--lime)}
+.flip-results figure {margin:0;min-width:0}
+.flip-results figcaption {font-size:14px;margin-bottom:6px}
+.flip-results table {border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+.flip-results th,.flip-results td {border-bottom:1px solid var(--edge);text-align:left;padding:6px 5px}
+.flip-results td {font-family:var(--mono),"Microsoft YaHei",sans-serif}
+@media(max-width:800px){.flip-results{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:800px){.sweep-main,.sweep-eyes{grid-template-columns:1fr}.sweep-eyes figure+figure{border-top:1px solid var(--edge);border-left:0}}
