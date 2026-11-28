@@ -67,3 +67,7 @@
 .scan-key {margin:10px 0;color:var(--soft);font-size:13px}
 .scan-key i {display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}
 .scan-wave {scroll-margin-top:16px}
+.validation-flags .action {margin-left:8px;padding:4px 9px}
+.validation-flags .action[aria-pressed=true] {border-color:var(--lime)}
+.threshold-key.validation-key span:first-child {color:#ffab74}
+.threshold-key.validation-key span:last-child {color:#76dbe0}

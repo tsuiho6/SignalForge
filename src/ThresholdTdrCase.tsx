@@ -6,7 +6,7 @@ const ps=(ns:number)=>Math.round(ns*1000)
 const signed=(n:number)=>(n>0?'+':'')+n
 const time=(index:number)=>(index*sampleNs).toFixed(2)+' ns'
 
-export function ThresholdPlot({samples,threshold,one,multi,zoom}:{samples:number[];threshold:number;one:Crossing|null;multi:Crossing|null;zoom:boolean}) {
+export function ThresholdPlot({samples,threshold,one,multi,zoom,referenceMv}:{samples:number[];threshold:number;one:Crossing|null;multi:Crossing|null;zoom:boolean;referenceMv?:number}) {
   const center=multi?multi.confirm*sampleNs:model.first
   const lo=zoom?Math.min(captureNs-1,Math.max(0,center-.5)):0,hi=zoom?lo+1:captureNs
   const min=Math.min(-50,Math.floor(Math.min(...samples)*1000/25)*25)
@@ -20,7 +20,8 @@ export function ThresholdPlot({samples,threshold,one,multi,zoom}:{samples:number
     {Array.from({length:zoom?6:9},(_,i)=>lo+i*(zoom ? 0.2 : 1)).map(t=><g key={t}><path className="grid" d={`M${x(t)} 30V215`}/><text x={x(t)} y="234" textAnchor="middle">{t.toFixed(zoom?2:0)}</text></g>)}
     <g clipPath="url(#threshold-window)">
       <polyline points={points} fill="none" stroke="#b1f66e" strokeWidth="1.7"/>
-      <path d={`M52 ${y(threshold)}H760`} stroke="#e9c770" strokeWidth="1.6" strokeDasharray="7 4"/>
+      {referenceMv!==undefined&&<path d={`M52 ${y(referenceMv)}H760`} stroke="#ffab74" strokeWidth="1.6" strokeDasharray="3 4"/>}
+      <path d={`M52 ${y(threshold)}H760`} stroke={referenceMv===undefined?'#e9c770':'#76dbe0'} strokeWidth="1.6" strokeDasharray="7 4"/>
       <path d={`M${x(model.first)} 30V215`} stroke="#eee" strokeWidth="2" strokeDasharray="3 3"/>
       {multi&&samples.slice(multi.start,multi.confirm+1).map((v,i)=><circle key={i} cx={x((multi.start+i)*sampleNs)} cy={y(v*1000)} r="3" fill="#76dbe0"/>)}
       {multi&&<circle cx={x(multi.confirm*sampleNs)} cy={y(samples[multi.confirm]*1000)} r="7" fill="none" stroke="#76dbe0" strokeWidth="2"/>}

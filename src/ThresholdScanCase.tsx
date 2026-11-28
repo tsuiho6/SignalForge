@@ -59,5 +59,6 @@ export function ThresholdScanCase(){
         `合格段从 ${(pick.start*sampleNs).toFixed(2)} ns 开始，在 ${(pick.confirm*sampleNs).toFixed(2)} ns 确认，比真实 A ${delay<0?'早':'晚'} ${Math.abs(delay)} ps。`:'8 ns 内没有满足连续条件的采样段，本条没有确认时刻。'}</p>
     </section>
     <details className="limits"><summary>如何解读这次最优结果？</summary><p>每条波形从 0 ns 开始寻找第一次连续严格越阈，取连续段的最后一点作为确认时刻。延迟中位数仅使用到达后确认的记录；可行组合的中位数覆盖全部 64 条。单条波形可能早于或晚于这个中位数。这里用同一批有限样本选参并评分，要判断新波形上的表现，还需独立样本。</p></details>
+    <p><a className="channel-link" href="#threshold-validation" onClick={()=>window.scrollTo(0,0)}>下一例：固定这两组参数，换 64 条新波形验证 →</a></p>
   </article>
 }
